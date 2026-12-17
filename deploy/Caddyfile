@@ -1,0 +1,14 @@
+{$ENVRA_DOMAIN} {
+    encode zstd gzip
+
+    request_body {
+        max_size 134217728
+    }
+
+    reverse_proxy envra-server:8080 {
+        flush_interval -1
+        # Caddy sets X-Forwarded-For and X-Forwarded-Proto for direct clients.
+        header_up -CF-Connecting-IP
+        header_up X-Real-IP {remote_host}
+    }
+}

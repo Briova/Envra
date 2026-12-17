@@ -1,0 +1,8 @@
+**
+!Cargo.toml
+!Cargo.lock
+!crates/
+!crates/**
+!web/
+!web/admin-selfhosted/
+!web/admin-selfhosted/index.html

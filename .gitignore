@@ -1,0 +1,14 @@
+/target/
+/data/
+node_modules/
+dist/
+.wrangler/
+.wrangler-*/
+wrangler*.toml
+!wrangler.selfhosted.toml
+.dev.vars*
+.env*
+*.sqlite*
+*.db*
+*.sql.gz
+/backups/

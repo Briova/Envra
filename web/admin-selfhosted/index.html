@@ -1,0 +1,2946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Envra Admin</title>
+  <style>
+    :root {
+      --canvas: #ffffff;
+      --sidebar: #f7f7f8;
+      --surface: #ffffff;
+      --recessed: #fafafa;
+      --hover: #f2f2f4;
+      --border: #e8e8ec;
+      --border-strong: #d4d4dc;
+      --ink: #111113;
+      --ink-secondary: #52525b;
+      --ink-muted: #8e8e98;
+      --btn-primary-bg: #18181b;
+      --btn-primary-ink: #ffffff;
+      --ok: #15803d;
+      --ok-dot: #22c55e;
+      --ok-bg: #f0fdf4;
+      --ok-border: #dcfce7;
+      --warn: #a16207;
+      --warn-dot: #eab308;
+      --warn-bg: #fefce8;
+      --warn-border: #fef08a;
+      --danger: #b91c1c;
+      --danger-dot: #ef4444;
+      --danger-bg: #fef2f2;
+      --danger-border: #fee2e2;
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+      --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.14);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --canvas: #101012;
+        --sidebar: #0b0b0d;
+        --surface: #161619;
+        --recessed: #1c1c20;
+        --hover: #222227;
+        --border: rgba(255, 255, 255, 0.08);
+        --border-strong: rgba(255, 255, 255, 0.16);
+        --ink: #f4f4f6;
+        --ink-secondary: #a1a1aa;
+        --ink-muted: #71717a;
+        --btn-primary-bg: #f4f4f6;
+        --btn-primary-ink: #111113;
+        --ok: #4ade80;
+        --ok-dot: #4ade80;
+        --ok-bg: rgba(34, 197, 94, 0.10);
+        --ok-border: rgba(34, 197, 94, 0.20);
+        --warn: #facc15;
+        --warn-dot: #facc15;
+        --warn-bg: rgba(234, 179, 8, 0.10);
+        --warn-border: rgba(234, 179, 8, 0.22);
+        --danger: #f87171;
+        --danger-dot: #f87171;
+        --danger-bg: rgba(239, 68, 68, 0.11);
+        --danger-border: rgba(239, 68, 68, 0.22);
+        --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.28);
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.30);
+        --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.55);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 13.5px;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden { display: none !important; }
+    .mono { font-family: var(--mono); font-size: 12px; }
+    .tabular { font-variant-numeric: tabular-nums; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 520;
+      cursor: pointer;
+      box-shadow: var(--shadow-xs);
+      transition: background 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-ink);
+      border-color: transparent;
+    }
+    .btn-primary:hover { opacity: 0.90; background: var(--btn-primary-bg); border-color: transparent; }
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--ink-secondary);
+    }
+    .btn-ghost:hover { background: var(--hover); color: var(--ink); border-color: transparent; }
+    .btn-danger {
+      color: var(--danger);
+      background: var(--surface);
+      border-color: var(--danger-border);
+    }
+    .btn-danger:hover { background: var(--danger-bg); border-color: var(--danger-border); }
+    .btn-sm { height: 27px; padding: 0 9px; font-size: 12px; border-radius: 7px; }
+    .btn-full { width: 100%; height: 36px; font-size: 13px; }
+
+    /* Inputs */
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 520;
+      color: var(--ink-secondary);
+      margin-bottom: 5px;
+    }
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="email"],
+    textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    input:focus, textarea:focus {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 2px rgba(17, 17, 19, 0.06);
+    }
+    textarea { resize: vertical; min-height: 76px; }
+
+    /* Auth / First-Boot Shell */
+    .auth-shell {
+      min-height: 100vh;
+      background: var(--sidebar);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 416px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 30px;
+      box-shadow: var(--shadow-sm);
+    }
+    .auth-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 620;
+      font-size: 14.5px;
+      letter-spacing: -0.015em;
+    }
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-ink);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .auth-card h1 {
+      margin: 0 0 5px;
+      font-size: 19px;
+      font-weight: 620;
+      letter-spacing: -0.025em;
+    }
+    .auth-card .sub {
+      margin: 0 0 20px;
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+    }
+
+    /* Main App Shell (Pinterest Minimalist Porcelain Layout) */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 232px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .server-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow-xs);
+      margin-bottom: 18px;
+    }
+    .server-pill-meta { min-width: 0; flex: 1; }
+    .server-pill-sub {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      line-height: 1.2;
+    }
+    .server-pill-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.01em;
+    }
+
+    .nav-group { margin-bottom: 16px; }
+    .nav-group-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding: 0 10px 6px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7.5px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s ease, color 0.12s ease;
+      margin-bottom: 2px;
+    }
+    .nav-item svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      opacity: 0.78;
+    }
+    .nav-item:hover {
+      background: var(--hover);
+      color: var(--ink);
+    }
+    .nav-item.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 580;
+      border-color: var(--border);
+      box-shadow: var(--shadow-xs);
+    }
+    .nav-item.active svg { opacity: 1; }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .e2ee-note {
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 11px;
+      color: var(--ink-secondary);
+      line-height: 1.42;
+    }
+    .e2ee-note strong {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .profile-card {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .avatar-sm {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .profile-meta { min-width: 0; flex: 1; }
+    .profile-name {
+      font-size: 12.5px;
+      font-weight: 580;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .profile-role {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Main Workspace Column */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--canvas);
+    }
+
+    /* Slim Topbar */
+    .topbar {
+      height: 52px;
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      background: var(--canvas);
+      z-index: 10;
+    }
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+    .breadcrumb strong {
+      color: var(--ink);
+      font-weight: 580;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cmd-search {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 9px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--recessed);
+      color: var(--ink-muted);
+      font-size: 12px;
+      width: 210px;
+    }
+    .cmd-search input {
+      border: none;
+      background: transparent;
+      padding: 0;
+      font-size: 12px;
+      height: 100%;
+      box-shadow: none !important;
+    }
+    .kbd {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-muted);
+    }
+
+    .content {
+      padding: 24px 28px 40px;
+      max-width: 1180px;
+      width: 100%;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .page-title {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 620;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+    }
+    .page-sub {
+      margin-top: 3px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 4-Col KPI Strip (Pinterest Porcelain Cards + Recessed Footer Strip) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-xs);
+    }
+    .kpi-body {
+      padding: 15px 16px 13px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .kpi-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+    }
+    .kpi-value {
+      font-size: 23px;
+      font-weight: 650;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-unit {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 450;
+    }
+    .kpi-spark {
+      display: flex;
+      align-items: flex-end;
+      gap: 2.5px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .kpi-spark span {
+      width: 2.5px;
+      border-radius: 2px;
+      background: var(--border-strong);
+    }
+    .kpi-spark span.hi { background: var(--ink); }
+    .kpi-foot {
+      background: var(--recessed);
+      border-top: 1px solid var(--border);
+      padding: 7px 16px;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Cards & Tables */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .card-head {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 620;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .card-body { padding: 18px; }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead th {
+      background: var(--recessed);
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding: 9px 16px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--recessed); }
+
+    .user-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .user-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    /* Minimal Status Badges (6px leading dot + hairline border) */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 540;
+      border: 1px solid var(--border);
+      background: var(--recessed);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+    }
+    .badge.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+    .badge.ok .badge-dot { background: var(--ok-dot); }
+    .badge.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+    .badge.warn .badge-dot { background: var(--warn-dot); }
+    .badge.danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+    .badge.danger .badge-dot { background: var(--danger-dot); }
+
+    .policy-list { display: flex; flex-direction: column; }
+    .policy-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .policy-row:last-child { border-bottom: none; }
+    .policy-key { color: var(--ink-secondary); }
+    .policy-val { font-weight: 560; }
+
+    /* Monochrome Bar Chart */
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 138px;
+      padding: 14px 4px 4px;
+    }
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bar-track {
+      width: 100%;
+      max-width: 28px;
+      flex: 1;
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .bar-fill {
+      width: 100%;
+      background: var(--ink);
+      border-radius: 4px 4px 0 0;
+      min-height: 4px;
+      transition: height 0.25s ease;
+    }
+    .bar-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* Settings Toggles */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .switch-row:last-child { border-bottom: none; }
+    .switch-title { font-weight: 560; font-size: 13.5px; }
+    .switch-desc { font-size: 12px; color: var(--ink-secondary); margin-top: 2px; }
+
+    input[type="checkbox"].toggle {
+      width: 36px;
+      height: 20px;
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--border-strong);
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.14s ease;
+      padding: 0;
+      border: none;
+    }
+    input[type="checkbox"].toggle::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ffffff;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.14s ease;
+    }
+    input[type="checkbox"].toggle:checked { background: var(--btn-primary-bg); }
+    input[type="checkbox"].toggle:checked::after {
+      transform: translateX(16px);
+      background: var(--btn-primary-ink);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 14, 0.42);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-modal);
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 15px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 620;
+      letter-spacing: -0.015em;
+    }
+    .modal-body { padding: 18px 20px; }
+    .modal-foot {
+      padding: 12px 20px;
+      background: var(--recessed);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .onboarding-box {
+      background: var(--recessed);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin: 10px 0 0;
+    }
+
+    .alert {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+    .alert-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 22px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-ink);
+      font-size: 12.5px;
+      font-weight: 540;
+      box-shadow: var(--shadow-sm);
+      z-index: 90;
+    }
+
+    /* Minimalist Row Action Dropdown */
+    .btn-icon {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .btn-icon:hover, .btn-icon.open {
+      background: var(--hover);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+    .dropdown-menu {
+      position: fixed;
+      min-width: 176px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.05);
+      padding: 5px;
+      z-index: 120;
+    }
+    .dropdown-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+    .dropdown-item:hover { background: var(--hover); }
+    .dropdown-item.danger { color: var(--danger); }
+    .dropdown-item.danger:hover { background: var(--danger-bg); }
+    .dropdown-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 4px 2px;
+    }
+
+    @media (max-width: 1040px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .overview-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 820px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .topbar, .content { padding-left: 16px; padding-right: 16px; }
+      .cmd-search { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- First-Boot Setup View -->
+  <div id="view-setup" class="auth-shell hidden">
+    <div class="auth-card">
+      <div class="auth-top">
+        <div class="brand-lockup"><div class="brand-mark">E</div><span>Envra</span></div>
+        <button class="btn btn-sm" onclick="toggleLang()" id="lang-btn-setup">中文</button>
+      </div>
+      <h1 data-i18n="setupTitle">Initialize Envra Server</h1>
+      <p class="sub" data-i18n="setupSub">Create the first Super Admin account. Once completed, the one-time setup token is permanently burned.</p>
+      <div id="setup-err" class="alert alert-danger hidden"></div>
+      <form onsubmit="handleBootstrap(event)">
+        <div class="field" id="setup-token-field">
+          <label data-i18n="setupToken">One-Time Setup Token</label>
+          <input id="setup-token" type="text" required placeholder="setup_..." />
+        </div>
+        <div class="field">
+          <label data-i18n="serverName">Server Name</label>
+          <input id="setup-server-name" type="text" value="Envra" placeholder="Acme Team Envra" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label data-i18n="adminUsername">Admin Username</label>
+            <input id="setup-username" type="text" required value="admin" />
+          </div>
+          <div class="field">
+            <label data-i18n="displayName">Display Name</label>
+            <input id="setup-display" type="text" value="Administrator" />
+          </div>
+        </div>
+        <div class="field">
+          <label data-i18n="setupPassword">Password (8+ chars, A-Z, a-z, 0-9)</label>
+          <input id="setup-password" type="password" required minlength="8" maxlength="128" />
+          <div style="font-size:11px;margin-top:4px;color:var(--ink-muted);" data-i18n="passwordRuleHint">At least 8 chars with A-Z, a-z, 0-9. Avoid spaces or unsafe symbols (&lt; &gt; ' " ` \ ;).</div>
+        </div>
+        <button id="setup-submit-btn" class="btn btn-primary btn-full" type="submit" data-i18n="completeSetup">Complete Setup</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Login View -->
+  <div id="view-login" class="auth-shell hidden">
+    <div class="auth-card">
+      <div class="auth-top">
+        <div class="brand-lockup"><div class="brand-mark">E</div><span id="login-server-title">Envra</span></div>
+        <button class="btn btn-sm" onclick="toggleLang()" id="lang-btn-login">中文</button>
+      </div>
+      <h1 data-i18n="loginTitle">Admin Sign In</h1>
+      <p class="sub" data-i18n="loginSub">Self-hosted zero-knowledge administration.</p>
+      <div id="login-err" class="alert alert-danger hidden"></div>
+      <form onsubmit="handleLogin(event)">
+        <div class="field">
+          <label data-i18n="adminUsername">Admin Username</label>
+          <input id="login-username" type="text" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label data-i18n="password">Password</label>
+          <input id="login-password" type="password" required autocomplete="current-password" />
+        </div>
+        <button id="login-submit-btn" class="btn btn-primary btn-full" type="submit" data-i18n="signIn">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Authenticated Porcelain Admin Shell -->
+  <div id="view-app" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="server-pill">
+        <div class="brand-mark">E</div>
+        <div class="server-pill-meta">
+          <div class="server-pill-sub" data-i18n="selfHostedBadge">Self-Hosted</div>
+          <div class="server-pill-name" id="nav-server-name">Envra</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label" data-i18n="groupMain">Main Menu</div>
+        <button class="nav-item active" data-tab="overview" onclick="switchTab('overview')">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span data-i18n="navOverview">Overview</span>
+        </button>
+        <button class="nav-item" data-tab="users" onclick="switchTab('users')">
+          <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span data-i18n="navUsers">Members</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label" data-i18n="groupManage">Governance</div>
+        <button class="nav-item" data-tab="storage" onclick="switchTab('storage')">
+          <svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+          <span data-i18n="navStorage">Storage</span>
+        </button>
+        <button class="nav-item" data-tab="reports" onclick="switchTab('reports')">
+          <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+          <span data-i18n="navReports">Reports</span>
+        </button>
+        <button class="nav-item" data-tab="audit" onclick="switchTab('audit')">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span data-i18n="navAudit">Audit Logs</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-label" data-i18n="groupSystem">System</div>
+        <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span data-i18n="navSettings">Settings</span>
+        </button>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="e2ee-note">
+          <strong>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span data-i18n="e2eeTitle">Zero-Knowledge E2EE</span>
+          </strong>
+          <span data-i18n="e2eeNotice">Accounts &amp; quotas only. Plaintext chats and keys never reach the server.</span>
+        </div>
+
+        <div class="profile-card">
+          <div class="avatar-sm" id="admin-avatar">A</div>
+          <div class="profile-meta">
+            <div class="profile-name" id="admin-identity">admin</div>
+            <div class="profile-role" data-i18n="superAdmin">Super Admin</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="handleLogout()" title="Sign out" style="padding:0 6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <span>Admin</span>
+          <span>›</span>
+          <strong id="crumb-title">Overview</strong>
+        </div>
+        <div class="topbar-right">
+          <div class="cmd-search">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="global-search" type="text" placeholder="Search members..." onkeydown="handleGlobalSearch(event)" />
+            <span class="kbd">⌘K</span>
+          </div>
+          <button class="btn btn-sm" onclick="toggleLang()" id="lang-btn-app">中文</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Overview Tab -->
+        <section id="tab-overview">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" id="welcome-heading">Overview</h1>
+              <div class="page-sub mono" id="overview-endpoint"></div>
+            </div>
+            <div class="toolbar">
+              <button class="btn" onclick="loadOverview()" data-i18n="refresh">Refresh</button>
+              <button class="btn btn-primary" onclick="openCreateUserModal()" data-i18n="createUser">+ New Member</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-body">
+                <div>
+                  <div class="kpi-label" data-i18n="kpiOnline">Online Now</div>
+                  <div class="kpi-value-row">
+                    <div class="kpi-value" id="kpi-online">0</div>
+                    <div class="kpi-unit" data-i18n="unitUsers">users</div>
+                  </div>
+                </div>
+                <div class="kpi-spark">
+                  <span style="height:35%"></span><span style="height:55%"></span><span style="height:45%"></span><span class="hi" style="height:85%"></span><span style="height:60%"></span>
+                </div>
+              </div>
+              <div class="kpi-foot">
+                <span id="kpi-conns">0 WS connections</span>
+                <span id="kpi-sessions">0 sessions</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-body">
+                <div>
+                  <div class="kpi-label" data-i18n="kpiUsers">Total Members</div>
+                  <div class="kpi-value-row">
+                    <div class="kpi-value" id="kpi-users">0</div>
+                    <div class="kpi-unit" id="kpi-rooms-inline">0 rooms</div>
+                  </div>
+                </div>
+                <div class="kpi-spark">
+                  <span style="height:40%"></span><span style="height:50%"></span><span style="height:65%"></span><span style="height:75%"></span><span class="hi" style="height:95%"></span>
+                </div>
+              </div>
+              <div class="kpi-foot">
+                <span id="kpi-users-active">0 active</span>
+                <span id="kpi-users-disabled">0 disabled</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-body">
+                <div>
+                  <div class="kpi-label" data-i18n="kpiEnvelopes">Envelopes (24h)</div>
+                  <div class="kpi-value-row">
+                    <div class="kpi-value" id="kpi-env-24h">0</div>
+                    <div class="kpi-unit">MLS</div>
+                  </div>
+                </div>
+                <div class="kpi-spark">
+                  <span style="height:30%"></span><span style="height:70%"></span><span class="hi" style="height:90%"></span><span style="height:55%"></span><span style="height:65%"></span>
+                </div>
+              </div>
+              <div class="kpi-foot">
+                <span id="kpi-env-total">0 total encrypted</span>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-body">
+                <div>
+                  <div class="kpi-label" data-i18n="kpiStorage">Encrypted Blobs</div>
+                  <div class="kpi-value-row">
+                    <div class="kpi-value" id="kpi-blob-size">0 B</div>
+                  </div>
+                </div>
+                <div class="kpi-spark">
+                  <span style="height:25%"></span><span style="height:45%"></span><span style="height:50%"></span><span style="height:60%"></span><span class="hi" style="height:80%"></span>
+                </div>
+              </div>
+              <div class="kpi-foot">
+                <span id="kpi-blob-count">0 blobs</span>
+                <span id="kpi-retention-inline">90d retention</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="overview-grid">
+            <div class="card" style="margin-bottom:0">
+              <div class="card-head">
+                <span class="card-title" data-i18n="recentAudit">Recent Admin Activity</span>
+                <button class="btn btn-sm" onclick="switchTab('audit')" data-i18n="viewAll">View All</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th data-i18n="colAction">Action</th>
+                      <th data-i18n="colTarget">Target</th>
+                      <th data-i18n="colAdmin">Admin</th>
+                      <th data-i18n="colTime">Time</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overview-audit-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0">
+              <div class="card-head">
+                <span class="card-title" data-i18n="serverPolicySummary">Server Policy</span>
+                <button class="btn btn-sm" onclick="switchTab('settings')" data-i18n="editSettings">Edit</button>
+              </div>
+              <div class="policy-list" id="overview-policy"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Users Tab -->
+        <section id="tab-users" class="hidden">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" data-i18n="navUsers">Members</h1>
+              <div class="page-sub" data-i18n="usersSubtitle">Provision accounts with zero email required. Members bind their own E2EE identity on first sign-in.</div>
+            </div>
+            <div class="toolbar">
+              <span id="users-seat-pill" class="badge hidden"></span>
+              <input id="user-search" type="text" placeholder="Filter by account or name..." style="width:220px;height:32px;" oninput="debounceLoadUsers()" />
+              <button class="btn btn-primary" onclick="openCreateUserModal()" data-i18n="createUser">+ New Member</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="colUser">Member</th>
+                    <th data-i18n="colStatus">Status</th>
+                    <th data-i18n="colDevices">Devices / Sessions</th>
+                    <th data-i18n="colStorage">Blobs</th>
+                    <th data-i18n="colLastActive">Last Active</th>
+                    <th data-i18n="colActions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Storage Tab -->
+        <section id="tab-storage" class="hidden">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" data-i18n="navStorage">Storage</h1>
+              <div class="page-sub" data-i18n="storageSubtitle">Opaque encrypted attachment blobs stored on this server.</div>
+            </div>
+            <div class="toolbar">
+              <input id="prune-days" type="number" min="1" max="3650" style="width:88px;height:32px;" />
+              <button class="btn btn-danger" onclick="handlePruneStorage()" data-i18n="pruneExpired">Prune Older Blobs</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-body"><div><div class="kpi-label" data-i18n="totalStorage">Total Ciphertext</div><div class="kpi-value" id="storage-total-bytes">0 B</div></div></div>
+              <div class="kpi-foot"><span id="storage-total-blobs">0 blobs</span></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-body"><div><div class="kpi-label" data-i18n="maxBlobLimit">Max Single Blob</div><div class="kpi-value" id="storage-max-blob">25 MB</div></div></div>
+              <div class="kpi-foot"><span data-i18n="perUpload">Per upload limit</span></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-body"><div><div class="kpi-label" data-i18n="userQuota">Per-User Quota</div><div class="kpi-value" id="storage-user-quota">1024 MB</div></div></div>
+              <div class="kpi-foot"><span data-i18n="enforcedUpload">Enforced on upload</span></div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-body"><div><div class="kpi-label" data-i18n="retentionPolicy">Retention Window</div><div class="kpi-value" id="storage-retention">90d</div></div></div>
+              <div class="kpi-foot"><span data-i18n="defaultPrune">Default prune threshold</span></div>
+            </div>
+          </div>
+
+          <div class="overview-grid">
+            <div class="card" style="margin-bottom:0">
+              <div class="card-head">
+                <span class="card-title" data-i18n="topStorageUsers">Top Members by Blob Usage</span>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th data-i18n="colUser">Member</th>
+                      <th data-i18n="colBlobCount">Blobs</th>
+                      <th data-i18n="colStorage">Total Size</th>
+                    </tr>
+                  </thead>
+                  <tbody id="storage-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0">
+              <div class="card-head">
+                <span class="card-title" data-i18n="storageDistribution">Distribution</span>
+              </div>
+              <div class="card-body">
+                <div id="storage-chart" class="bar-chart"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings Tab -->
+        <section id="tab-settings" class="hidden">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" data-i18n="navSettings">Settings</h1>
+              <div class="page-sub" data-i18n="settingsSubtitle">Served dynamically via /v1/server/info to all connected Envra apps.</div>
+            </div>
+          </div>
+
+          <form class="card" onsubmit="handleSaveSettings(event)">
+            <div class="card-head">
+              <span class="card-title" data-i18n="generalPolicy">Identity &amp; Policy</span>
+              <button class="btn btn-primary btn-sm" type="submit" data-i18n="saveSettings">Save Changes</button>
+            </div>
+            <div class="card-body">
+              <div class="grid-2">
+                <div class="field">
+                  <label data-i18n="serverName">Server Name</label>
+                  <input id="set-server-name" type="text" required />
+                </div>
+                <div class="field">
+                  <label data-i18n="minClientVersion">Minimum Client Version</label>
+                  <input id="set-min-version" type="text" placeholder="0.1.0" />
+                </div>
+              </div>
+
+              <div class="grid-3" style="margin-top:8px;">
+                <div class="field">
+                  <label data-i18n="maxBlobLimitMb">Max Attachment (MB)</label>
+                  <input id="set-max-blob" type="number" min="1" max="128" required />
+                </div>
+                <div class="field">
+                  <label data-i18n="userQuotaMb">User Quota (MB)</label>
+                  <input id="set-user-quota" type="number" min="10" max="1048576" />
+                </div>
+                <div class="field">
+                  <label data-i18n="retentionDays">Blob Retention (Days)</label>
+                  <input id="set-retention-days" type="number" min="1" max="3650" />
+                </div>
+              </div>
+
+              <div class="field" style="margin-bottom:0;">
+                <label data-i18n="announcementLabel">Login Screen Announcement (optional)</label>
+                <textarea id="set-announcement" placeholder="Optional banner shown on the Envra login screen..."></textarea>
+              </div>
+            </div>
+          </form>
+
+          <form class="card hidden" onsubmit="handleSaveLicense(event)" style="margin-top:16px;">
+            <div class="card-head">
+              <span class="card-title" id="license-card-title">Commercial / Enterprise License</span>
+              <div class="toolbar">
+                <button class="btn btn-sm" type="button" id="btn-clear-license" onclick="handleClearLicense()">Clear Key</button>
+                <button class="btn btn-primary btn-sm" type="submit" id="btn-save-license">Apply License</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="license-status-summary" class="policy-list" style="border:1px solid var(--border);border-radius:10px;margin-bottom:14px;overflow:hidden;"></div>
+              <div class="field" style="margin-bottom:6px;">
+                <label id="license-key-label">Optional Certificate (ENVRA1.&lt;payload&gt;.&lt;signature&gt;)</label>
+                <textarea id="set-license-key" class="mono" style="min-height:84px;font-size:11.5px;word-break:break-all;" placeholder="ENVRA1.eyJ2IjoxLCJ0aWVyIjoiY29tbWVyY2lhbCIs..."></textarea>
+              </div>
+              <div id="license-help-text" style="font-size:12px;color:var(--ink-secondary);line-height:1.5;">
+                Self-hosted Envra Relay is open source (Apache-2.0) and free with no member or agent limits.
+              </div>
+              <div id="license-err" class="alert alert-danger hidden" style="margin-top:10px;"></div>
+            </div>
+          </form>
+
+          <div class="card" style="margin-top:16px;">
+            <div class="card-head">
+              <span class="card-title">Support &amp; Contact</span>
+            </div>
+            <div class="card-body">
+              <div class="policy-list" style="border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+                <div class="policy-row"><span class="policy-key">Support Email</span><span class="policy-val mono">support@envra.app · ggbonddev@outlook.com</span></div>
+                <div class="policy-row"><span class="policy-key">Security Reports</span><span class="policy-val mono">security@envra.app</span></div>
+                <div class="policy-row"><span class="policy-key">Privacy &amp; Legal</span><span class="policy-val mono">privacy@envra.app · legal@envra.app</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:16px;">
+            <div class="card-head">
+              <span class="card-title" id="update-card-title">Server &amp; Admin Updates</span>
+              <div class="toolbar">
+                <span id="update-version-badge" class="badge"><span class="badge-dot"></span>v0.1.0</span>
+                <button class="btn btn-sm" type="button" id="btn-check-update" onclick="checkServerUpdates()">Check for Updates</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="update-status-area" style="font-size:13px;color:var(--ink-secondary);line-height:1.55;">
+                Click "Check for Updates" to check for newer Relay &amp; Admin releases.
+              </div>
+              <div id="update-action-area" class="hidden" style="margin-top:14px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Reports & Feedback Tab -->
+        <section id="tab-reports" class="hidden">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" data-i18n="navReports">Reports &amp; Feedback</h1>
+              <div class="page-sub" data-i18n="reportsSubtitle">User-submitted abuse reports (only explicitly attached excerpts) and product feedback.</div>
+            </div>
+            <button class="btn" onclick="loadReports()" data-i18n="refresh">Refresh</button>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title" data-i18n="reportsTitle">Abuse Reports</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="colStatus">Status</th>
+                    <th data-i18n="colTarget">Target</th>
+                    <th data-i18n="colReason">Reason &amp; Detail</th>
+                    <th data-i18n="colReporter">Reporter</th>
+                    <th data-i18n="colTime">Time</th>
+                    <th data-i18n="colActions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title" data-i18n="feedbackTitle">User Feedback</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="colUser">Member</th>
+                    <th data-i18n="colDetail">Message</th>
+                    <th>Version</th>
+                    <th data-i18n="colTime">Time</th>
+                  </tr>
+                </thead>
+                <tbody id="feedback-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Audit Logs Tab -->
+        <section id="tab-audit" class="hidden">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title" data-i18n="navAudit">Audit Logs</h1>
+              <div class="page-sub" data-i18n="auditSubtitle">Immutable log of account, policy, and storage actions.</div>
+            </div>
+            <button class="btn" onclick="loadAuditLogs()" data-i18n="refresh">Refresh</button>
+          </div>
+
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="colTime">Time</th>
+                    <th data-i18n="colAdmin">Admin</th>
+                    <th data-i18n="colAction">Action</th>
+                    <th data-i18n="colTarget">Target</th>
+                    <th data-i18n="colDetail">Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Member Modal -->
+  <div id="modal-create-user" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 data-i18n="createUserTitle">Create New Member</h2>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-create-user')">✕</button>
+      </div>
+      <form onsubmit="handleCreateUser(event)">
+        <div class="modal-body">
+          <div id="create-user-err" class="alert alert-danger hidden"></div>
+          <div class="grid-2">
+            <div class="field">
+              <label data-i18n="userAccount">Account</label>
+              <input id="new-user-account" type="text" required minlength="2" maxlength="32" placeholder="alice.chen" oninput="checkNewUserAccount()" />
+              <div style="font-size:11px;margin-top:4px;color:var(--ink-muted);" data-i18n="accountRuleHint">Letters, numbers, _ and . only (2–32 chars).</div>
+              <div id="new-user-account-hint" style="font-size:11px;margin-top:3px;color:var(--danger);display:none;"></div>
+            </div>
+            <div class="field">
+              <label data-i18n="displayName">Display Name</label>
+              <input id="new-user-display" type="text" required placeholder="Alice Chen" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label data-i18n="optionalTitle">Title (optional)</label>
+              <input id="new-user-title" type="text" maxlength="64" placeholder="Product Manager" />
+            </div>
+            <div class="field">
+              <label data-i18n="optionalEmail">Email (optional)</label>
+              <input id="new-user-email" type="email" placeholder="alice@company.com" />
+            </div>
+          </div>
+          <div class="field">
+            <label data-i18n="optionalTempPassword">Temporary Password (blank = auto-generate)</label>
+            <input id="new-user-password" type="text" maxlength="128" placeholder="Auto-generated (8+ chars, A-Z, a-z, 0-9)" />
+            <div style="font-size:11px;margin-top:4px;color:var(--ink-muted);" data-i18n="passwordRuleHint">At least 8 chars with A-Z, a-z, 0-9. Avoid spaces or unsafe symbols (&lt; &gt; ' " ` \ ;).</div>
+          </div>
+          <div class="switch-row" style="border:none;padding:4px 0 0;">
+            <div style="font-size:12.5px;color:var(--ink-secondary);" data-i18n="forceChangePw">Require password change on first login</div>
+            <input id="new-user-must-change" type="checkbox" class="toggle" checked />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="closeModal('modal-create-user')" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="create">Create Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Member Modal -->
+  <div id="modal-edit-user" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="edit-user-heading" data-i18n="editUserTitle">Edit Member</h2>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-edit-user')">✕</button>
+      </div>
+      <form onsubmit="handleEditUser(event)">
+        <div class="modal-body">
+          <div id="edit-user-err" class="alert alert-danger hidden"></div>
+          <input id="edit-user-id" type="hidden" />
+          <div class="field">
+            <label data-i18n="displayName">Display Name</label>
+            <input id="edit-user-display" type="text" required />
+          </div>
+          <div class="field">
+            <label data-i18n="optionalTitle">Title (optional)</label>
+            <input id="edit-user-title" type="text" maxlength="64" placeholder="e.g. Designer, Staff Engineer" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label data-i18n="optionalEmail">Email (optional)</label>
+            <input id="edit-user-email" type="email" placeholder="alice@company.com" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" onclick="closeModal('modal-edit-user')" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="saveSettings">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Onboarding Credentials Card Modal -->
+  <div id="modal-credentials" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="cred-title">Account Ready</h2>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-credentials')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="color:var(--ink-secondary);font-size:12.5px;" data-i18n="credHint">
+          Send this onboarding card to the user. The temporary password is only shown once.
+        </div>
+        <div id="cred-card" class="onboarding-box"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal('modal-credentials')" data-i18n="done">Done</button>
+        <button class="btn btn-primary" onclick="copyOnboardingCard()" data-i18n="copyCard">Copy Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Devices Modal -->
+  <div id="modal-devices" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-head">
+        <h2 id="devices-title">Devices</h2>
+        <button class="btn btn-ghost btn-sm" onclick="closeModal('modal-devices')">✕</button>
+      </div>
+      <div id="devices-body" style="max-height:360px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <div id="action-menu" class="dropdown-menu hidden"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const I18N = {
+      en: {
+        setupTitle: "Initialize Envra Server",
+        setupSub: "Create the first Super Admin account. Once completed, the one-time setup token is permanently burned.",
+        setupToken: "One-Time Setup Token",
+        serverName: "Server Name",
+        adminUsername: "Admin Username",
+        displayName: "Display Name",
+        password: "Password",
+        setupPassword: "Password (8+ chars, A-Z, a-z, 0-9)",
+        accountRuleHint: "Letters, numbers, _ and . only (2–32 chars).",
+        passwordRuleHint: "At least 8 chars with A-Z, a-z, 0-9. Avoid spaces or unsafe symbols (< > ' \" ` \\ ;).",
+        completeSetup: "Complete Setup",
+        loginTitle: "Admin Sign In",
+        loginSub: "Self-hosted zero-knowledge administration.",
+        signIn: "Sign In",
+        selfHostedBadge: "Self-Hosted",
+        groupMain: "Main Menu",
+        groupManage: "Governance",
+        groupSystem: "System",
+        navOverview: "Overview",
+        navUsers: "Members",
+        navStorage: "Storage",
+        navReports: "Reports",
+        reportsSubtitle: "User-submitted abuse reports (only explicitly attached excerpts) and product feedback.",
+        reportsTitle: "Abuse Reports",
+        feedbackTitle: "User Feedback",
+        colReason: "Reason & Detail",
+        colReporter: "Reporter",
+        navSettings: "Settings",
+        navAudit: "Audit Logs",
+        e2eeTitle: "Zero-Knowledge E2EE",
+        e2eeNotice: "Accounts & quotas only. Plaintext chats and keys never reach the server.",
+        superAdmin: "Super Admin",
+        refresh: "Refresh",
+        kpiOnline: "Online Now",
+        unitUsers: "users",
+        kpiUsers: "Total Members",
+        kpiEnvelopes: "Envelopes (24h)",
+        kpiStorage: "Encrypted Blobs",
+        recentAudit: "Recent Admin Activity",
+        viewAll: "View All",
+        serverPolicySummary: "Server Policy",
+        editSettings: "Edit",
+        usersSubtitle: "Provision accounts with zero email required. Members bind their own E2EE identity on first sign-in.",
+        createUser: "+ New Member",
+        colUser: "Member",
+        colStatus: "Status",
+        colDevices: "Devices / Sessions",
+        colStorage: "Blobs",
+        colLastActive: "Last Active",
+        colActions: "Actions",
+        storageSubtitle: "Opaque encrypted attachment blobs stored on this server.",
+        pruneExpired: "Prune Older Blobs",
+        totalStorage: "Total Ciphertext",
+        maxBlobLimit: "Max Single Blob",
+        perUpload: "Per upload limit",
+        userQuota: "Per-User Quota",
+        enforcedUpload: "Enforced on upload",
+        retentionPolicy: "Retention Window",
+        defaultPrune: "Default prune threshold",
+        topStorageUsers: "Top Members by Blob Usage",
+        storageDistribution: "Distribution",
+        colBlobCount: "Blobs",
+        settingsSubtitle: "Served dynamically via /v1/server/info to all connected Envra apps.",
+        generalPolicy: "Identity & Policy",
+        minClientVersion: "Minimum Client Version",
+        openRegistration: "Allow Self-Registration",
+        openRegistrationDesc: "When off, Sign Up is hidden in Envra apps and only Admin-created accounts can sign in.",
+        teamDirectory: "Show Team Directory in Contacts",
+        teamDirectoryDesc: "Let active users on this server browse colleagues in Contacts directly (no workspace layer).",
+        maxBlobLimitMb: "Max Attachment (MB)",
+        userQuotaMb: "User Quota (MB)",
+        retentionDays: "Blob Retention (Days)",
+        announcementLabel: "Login Screen Announcement (optional)",
+        saveSettings: "Save Changes",
+        auditSubtitle: "Immutable log of account, policy, and storage actions.",
+        colTime: "Time",
+        colAdmin: "Admin",
+        colAction: "Action",
+        colTarget: "Target",
+        colDetail: "Detail",
+        createUserTitle: "Create New Member",
+        editUserTitle: "Edit Member Profile",
+        userAccount: "Account",
+        optionalTitle: "Title (optional)",
+        optionalEmail: "Email (optional)",
+        optionalTempPassword: "Temporary Password (blank = auto-generate)",
+        forceChangePw: "Require password change on first login",
+        cancel: "Cancel",
+        create: "Create Member",
+        credHint: "Send this onboarding card to the user. The temporary password is only shown once.",
+        copyCard: "Copy Card",
+        done: "Done",
+      },
+      zh: {
+        setupTitle: "初始化 Envra 服务器",
+        setupSub: "创建首个超级管理员账号。完成后，一次性 Setup Token 将永久销毁。",
+        setupToken: "一次性 Setup Token",
+        serverName: "服务器名称",
+        adminUsername: "管理员用户名",
+        displayName: "显示名称",
+        password: "密码",
+        setupPassword: "密码（至少 8 位，含大小写字母和数字）",
+        accountRuleHint: "仅限字母、数字、下划线 _ 和点 .（2–32 位）。",
+        passwordRuleHint: "至少 8 位，需含大小写字母和数字；不可含空格或 < > ' \" ` \\ ; 等危险符号。",
+        completeSetup: "完成初始化",
+        loginTitle: "登录管理后台",
+        loginSub: "自托管零知识管理控制台。",
+        signIn: "登录",
+        selfHostedBadge: "自托管实例",
+        groupMain: "主菜单",
+        groupManage: "治理与审计",
+        groupSystem: "系统",
+        navOverview: "概览",
+        navUsers: "成员管理",
+        navStorage: "存储治理",
+        navReports: "举报与反馈",
+        reportsSubtitle: "用户主动提交的举报记录（仅包含举报人主动附带的摘录）与产品反馈。",
+        reportsTitle: "举报列表",
+        feedbackTitle: "用户反馈",
+        colReason: "原因与详情",
+        colReporter: "举报人",
+        navSettings: "服务器设置",
+        navAudit: "审计日志",
+        e2eeTitle: "零知识端到端加密",
+        e2eeNotice: "仅管理账号与配额，明文消息与私钥永不触达服务器。",
+        superAdmin: "超级管理员",
+        refresh: "刷新",
+        kpiOnline: "当前在线",
+        unitUsers: "人",
+        kpiUsers: "总成员数",
+        kpiEnvelopes: "24h 密文消息",
+        kpiStorage: "加密附件存储",
+        recentAudit: "最近管理动态",
+        viewAll: "查看全部",
+        serverPolicySummary: "当前服务器策略",
+        editSettings: "编辑",
+        usersSubtitle: "无需配置邮件服务即可发号；成员首次登录时在本地生成并绑定端到端加密身份。",
+        createUser: "+ 新建成员",
+        colUser: "成员",
+        colStatus: "状态",
+        colDevices: "设备 / 会话",
+        colStorage: "附件占用",
+        colLastActive: "最近活跃",
+        colActions: "操作",
+        storageSubtitle: "服务器上存储的加密附件（仅密文，无明文）。",
+        pruneExpired: "清理过期附件",
+        totalStorage: "加密存储总计",
+        maxBlobLimit: "单附件上限",
+        perUpload: "单次上传限制",
+        userQuota: "单人存储配额",
+        enforcedUpload: "上传时自动校验",
+        retentionPolicy: "附件保留期",
+        defaultPrune: "默认清理阈值",
+        topStorageUsers: "成员存储排行",
+        storageDistribution: "占用分布",
+        colBlobCount: "文件数",
+        settingsSubtitle: "所有连接的 Envra 客户端会自动拉取 /v1/server/info 策略。",
+        generalPolicy: "身份与策略",
+        minClientVersion: "最低客户端版本",
+        openRegistration: "允许自由注册",
+        openRegistrationDesc: "关闭后，Envra 客户端隐藏注册入口，仅管理员创建的账号可登录。",
+        teamDirectory: "通讯录展示团队目录",
+        teamDirectoryDesc: "开启后，同一服务器内成员可在通讯录直接看到同事（无 Workspace 层级）。",
+        maxBlobLimitMb: "单附件上限 (MB)",
+        userQuotaMb: "单人配额 (MB)",
+        retentionDays: "附件保留期（天）",
+        announcementLabel: "登录页公告（可选）",
+        saveSettings: "保存更改",
+        auditSubtitle: "所有账号、策略与存储敏感操作均留痕。",
+        colTime: "时间",
+        colAdmin: "管理员",
+        colAction: "操作",
+        colTarget: "对象",
+        colDetail: "详情",
+        createUserTitle: "创建新成员",
+        editUserTitle: "编辑成员资料",
+        userAccount: "账号 Account",
+        optionalTitle: "职位 / Title（选填）",
+        optionalEmail: "邮箱（选填）",
+        optionalTempPassword: "临时密码（留空自动生成）",
+        forceChangePw: "首次登录强制修改密码",
+        cancel: "取消",
+        create: "创建成员",
+        credHint: "请复制以下入职凭据发给成员，临时密码仅展示这一次。",
+        copyCard: "复制凭据卡片",
+        done: "完成",
+      }
+    };
+
+    let lang = localStorage.getItem("envra_admin_lang") || "en";
+    let adminToken = localStorage.getItem("envra_admin_token") || "";
+    let serverInfo = null;
+    let currentAdmin = null;
+    let currentTab = "overview";
+    let searchTimer = null;
+    let lastCredText = "";
+
+    function t(key) {
+      return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+    }
+
+    function applyI18n() {
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      const toggleText = lang === "en" ? "中文" : "EN";
+      ["lang-btn-setup", "lang-btn-login", "lang-btn-app"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = toggleText;
+      });
+      updateTabChrome();
+    }
+
+    function toggleLang() {
+      lang = lang === "en" ? "zh" : "en";
+      localStorage.setItem("envra_admin_lang", lang);
+      applyI18n();
+      if (!document.getElementById("view-app").classList.contains("hidden")) {
+        refreshCurrentTab();
+      }
+    }
+
+    function updateTabChrome() {
+      const keyMap = {
+        overview: "navOverview",
+        users: "navUsers",
+        storage: "navStorage",
+        reports: "navReports",
+        settings: "navSettings",
+        audit: "navAudit",
+      };
+      const crumb = document.getElementById("crumb-title");
+      if (crumb) crumb.textContent = t(keyMap[currentTab] || "navOverview");
+      const welcome = document.getElementById("welcome-heading");
+      if (welcome && currentAdmin) {
+        welcome.textContent = lang === "zh"
+          ? `欢迎回来，${currentAdmin.display_name || currentAdmin.username}`
+          : `Welcome back, ${currentAdmin.display_name || currentAdmin.username}`;
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function initialOf(name) {
+      const s = String(name || "?").trim();
+      return (s[0] || "?").toUpperCase();
+    }
+
+    function fmtBytes(b) {
+      const n = Number(b || 0);
+      if (n < 1024) return n + " B";
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+      if (n < 1024 * 1024 * 1024) return (n / (1024 * 1024)).toFixed(2) + " MB";
+      return (n / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+    }
+
+    function fmtTime(ms) {
+      if (!ms || Number(ms) <= 0) return "—";
+      try {
+        return new Date(Number(ms)).toLocaleString(undefined, {
+          month: "short", day: "numeric", hour: "2-digit", minute: "2-digit"
+        });
+      } catch { return "—"; }
+    }
+
+    async function api(path, opts = {}) {
+      const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+      if (adminToken) headers["Authorization"] = "Bearer " + adminToken;
+      const res = await fetch(path, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (res.status === 401 && path !== "/v1/admin/login" && path !== "/v1/admin/bootstrap") {
+          adminToken = "";
+          localStorage.removeItem("envra_admin_token");
+          showView("login");
+        }
+        const err = new Error(data.error || ("HTTP " + res.status));
+        err.code = data.code || null;
+        err.payload = data;
+        throw err;
+      }
+      return data;
+    }
+
+    function showView(name) {
+      ["setup", "login", "app"].forEach((v) => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
+      });
+    }
+
+    function setAdminIdentity(admin) {
+      currentAdmin = admin;
+      document.getElementById("admin-identity").textContent = admin.display_name || ("@" + admin.username);
+      document.getElementById("admin-avatar").textContent = initialOf(admin.display_name || admin.username);
+      updateTabChrome();
+    }
+
+    function handleGlobalSearch(e) {
+      if (e.key === "Enter") {
+        const val = e.target.value.trim();
+        document.getElementById("user-search").value = val;
+        switchTab("users");
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        const el = document.getElementById("global-search");
+        if (el) el.focus();
+      }
+    });
+
+    async function boot() {
+      applyI18n();
+      const params = new URLSearchParams(window.location.search);
+      const urlSetup = params.get("setup");
+      if (urlSetup) {
+        document.getElementById("setup-token").value = urlSetup;
+      }
+
+      try {
+        const res = await fetch("/v1/server/info");
+        serverInfo = await res.json();
+      } catch {
+        serverInfo = { has_admin: true, server_name: "Envra" };
+      }
+
+      document.getElementById("login-server-title").textContent = serverInfo.server_name || "Envra";
+      document.getElementById("nav-server-name").textContent = serverInfo.server_name || "Envra";
+      document.getElementById("overview-endpoint").textContent = window.location.origin;
+
+      if (!serverInfo.has_admin) {
+        const tokField = document.getElementById("setup-token-field");
+        const tokInput = document.getElementById("setup-token");
+        if (serverInfo.bootstrap_requires_token === false) {
+          tokField?.classList.add("hidden");
+          tokInput?.removeAttribute("required");
+        } else {
+          tokField?.classList.remove("hidden");
+          tokInput?.setAttribute("required", "required");
+        }
+        showView("setup");
+        return;
+      }
+
+      if (adminToken) {
+        try {
+          const me = await api("/v1/admin/me");
+          setAdminIdentity(me);
+          showView("app");
+          switchTab("overview");
+          return;
+        } catch {
+          adminToken = "";
+          localStorage.removeItem("envra_admin_token");
+        }
+      }
+      showView("login");
+    }
+
+    function isValidAccountFormat(h) {
+      return /^[a-z0-9_.]{2,32}$/.test(h);
+    }
+
+    function validatePasswordClient(pw) {
+      if (pw.length < 8 || pw.length > 128) {
+        return lang === "zh"
+          ? "密码长度需为 8–128 位，且必须包含大写字母、小写字母和数字。"
+          : "Password must be 8–128 characters and include uppercase, lowercase letters, and a number.";
+      }
+      if (!/^[A-Za-z0-9!@#$%^&*()\-_=+\[\]{}|:,.\/?~]+$/.test(pw)) {
+        return lang === "zh"
+          ? "密码包含不允许的特殊字符（不可包含空格、引号、反斜杠、<、>、; 等）。"
+          : "Password contains disallowed characters. Avoid spaces, quotes, backslashes, <, >, or ;.";
+      }
+      if (!/[A-Z]/.test(pw) || !/[a-z]/.test(pw) || !/[0-9]/.test(pw)) {
+        return lang === "zh"
+          ? "密码至少 8 位，且必须包含大写字母、小写字母和数字。"
+          : "Password must be at least 8 characters and include uppercase, lowercase letters, and a number.";
+      }
+      return null;
+    }
+
+    async function handleBootstrap(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("setup-err");
+      const btn = document.getElementById("setup-submit-btn");
+      errEl.classList.add("hidden");
+      const username = document.getElementById("setup-username").value.trim().toLowerCase();
+      if (!isValidAccountFormat(username)) {
+        errEl.textContent = lang === "zh"
+          ? "管理员用户名仅限字母、数字、_ 和 .（2–32 位）。"
+          : "Admin username must be 2–32 characters using only letters, numbers, '_' and '.'.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      const pw = document.getElementById("setup-password").value;
+      const pwErr = validatePasswordClient(pw);
+      if (pwErr) {
+        errEl.textContent = pwErr;
+        errEl.classList.remove("hidden");
+        return;
+      }
+      const origLabel = btn ? btn.textContent : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = lang === "zh" ? "正在初始化..." : "Initializing...";
+      }
+      try {
+        const data = await api("/v1/admin/bootstrap", {
+          method: "POST",
+          body: JSON.stringify({
+            setup_token: document.getElementById("setup-token").value.trim(),
+            server_name: document.getElementById("setup-server-name").value.trim(),
+            username,
+            display_name: document.getElementById("setup-display").value.trim(),
+            password: pw,
+          }),
+        });
+        adminToken = data.token;
+        localStorage.setItem("envra_admin_token", adminToken);
+        window.history.replaceState({}, "", "/admin");
+        setAdminIdentity(data.admin);
+        document.getElementById("nav-server-name").textContent = document.getElementById("setup-server-name").value.trim() || "Envra";
+        showView("app");
+        switchTab("overview");
+        showToast(lang === "zh" ? "服务器初始化完成" : "Server initialized");
+      } catch (err) {
+        if (String(err.message || "").includes("already has an administrator")) {
+          showView("login");
+          showToast(lang === "zh" ? "初始化已完成，请登录" : "Server already initialized. Please sign in.");
+        } else {
+          errEl.textContent = err.message;
+          errEl.classList.remove("hidden");
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = origLabel;
+        }
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("login-err");
+      const btn = document.getElementById("login-submit-btn");
+      errEl.classList.add("hidden");
+      const origLabel = btn ? btn.textContent : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = lang === "zh" ? "正在登录..." : "Signing in...";
+      }
+      try {
+        const data = await api("/v1/admin/login", {
+          method: "POST",
+          body: JSON.stringify({
+            username: document.getElementById("login-username").value.trim(),
+            password: document.getElementById("login-password").value,
+          }),
+        });
+        adminToken = data.token;
+        localStorage.setItem("envra_admin_token", adminToken);
+        setAdminIdentity(data.admin);
+        showView("app");
+        switchTab("overview");
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = origLabel;
+        }
+      }
+    }
+
+    async function handleLogout() {
+      try { await api("/v1/admin/logout", { method: "POST" }); } catch {}
+      adminToken = "";
+      localStorage.removeItem("envra_admin_token");
+      showView("login");
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".nav-item").forEach((b) => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      ["overview", "users", "storage", "reports", "settings", "audit"].forEach((id) => {
+        document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
+      });
+      updateTabChrome();
+      refreshCurrentTab();
+    }
+
+    function refreshCurrentTab() {
+      if (currentTab === "overview") loadOverview();
+      else if (currentTab === "users") loadUsers();
+      else if (currentTab === "storage") loadStorage();
+      else if (currentTab === "reports") loadReports();
+      else if (currentTab === "settings") loadSettings();
+      else if (currentTab === "audit") loadAuditLogs();
+    }
+
+    async function loadOverview() {
+      try {
+        const [d, audit] = await Promise.all([
+          api("/v1/admin/overview"),
+          api("/v1/admin/audit-logs").catch(() => ({ logs: [] })),
+        ]);
+        document.getElementById("kpi-online").textContent = d.online_users;
+        document.getElementById("kpi-conns").textContent = `${d.online_connections} WS`;
+        document.getElementById("kpi-sessions").textContent = `${d.active_sessions} sessions`;
+        document.getElementById("kpi-users").textContent = d.total_users;
+        document.getElementById("kpi-rooms-inline").textContent = `${d.total_rooms} rooms`;
+        document.getElementById("kpi-users-active").textContent = `${d.active_users} active`;
+        document.getElementById("kpi-users-disabled").textContent = `${d.disabled_users} disabled`;
+        document.getElementById("kpi-env-24h").textContent = d.envelopes_24h;
+        document.getElementById("kpi-env-total").textContent = `${d.total_envelopes} total encrypted`;
+        document.getElementById("kpi-blob-size").textContent = fmtBytes(d.total_blob_bytes);
+        document.getElementById("kpi-blob-count").textContent = `${d.total_blobs} blobs`;
+        if (d.settings) {
+          document.getElementById("nav-server-name").textContent = d.settings.server_name || "Envra";
+          document.getElementById("kpi-retention-inline").textContent = `${d.settings.blob_retention_days}d retention`;
+          if (d.server_version) window.__serverVersion = d.server_version;
+          const planBadge = d.license
+            ? `<span class="badge ok"><span class="badge-dot"></span>${esc(d.license.tier === "enterprise" ? "Enterprise" : (lang === "zh" ? "Commercial 支持者" : "Commercial Supporter"))}${d.license.org ? ` · ${esc(d.license.org)}` : ""}</span>`
+            : `<span class="badge ok"><span class="badge-dot"></span>${lang === "zh" ? "免费版（全功能无限制）" : "Free (All Features Unlimited)"}</span>`;
+          const policyRows = [
+            [lang === "zh" ? "服务端版本" : "Server & Admin", `<span class="mono">v${esc(d.server_version || "0.1.0")}</span> <button class="btn btn-sm" style="margin-left:8px;height:22px;padding:0 8px;font-size:11px;" onclick="switchTab('settings');setTimeout(checkServerUpdates,120);">${lang === "zh" ? "检查更新" : "Check Updates"}</button>`],
+            [lang === "zh" ? "当前版本" : "Plan & License", planBadge],
+            [lang === "zh" ? "账号签发" : "Account Provisioning",
+              `<span class="badge ok"><span class="badge-dot"></span>${lang === "zh" ? "仅管理员发号" : "Admin Only"}</span>`],
+            [lang === "zh" ? "成员通讯录" : "Workspace Contacts",
+              `<span class="badge ok"><span class="badge-dot"></span>${d.settings.directory_visible ? (lang === "zh" ? "全员自动可见" : "All Active Members") : (lang === "zh" ? "已隐藏" : "Hidden")}</span>`],
+            [lang === "zh" ? "单附件上限" : "Max Attachment", `<span class="mono">${d.settings.max_blob_size_mb} MB</span>`],
+            [lang === "zh" ? "单人配额" : "User Quota", `<span class="mono">${d.settings.user_storage_quota_mb} MB</span>`],
+            [lang === "zh" ? "最低客户端" : "Min Client", `<span class="mono">v${esc(d.settings.min_client_version)}</span>`],
+          ];
+          document.getElementById("overview-policy").innerHTML = policyRows
+            .map(([k, v]) => `<div class="policy-row"><span class="policy-key">${k}</span><span class="policy-val">${v}</span></div>`)
+            .join("");
+        }
+
+        const recent = (audit.logs || []).slice(0, 5);
+        const tbody = document.getElementById("overview-audit-tbody");
+        if (recent.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--ink-muted);padding:24px;">${lang === "zh" ? "暂无记录" : "No admin activity yet"}</td></tr>`;
+        } else {
+          tbody.innerHTML = recent.map((l) => `
+            <tr>
+              <td><span class="badge">${esc(l.action)}</span></td>
+              <td class="mono">${esc(l.target)}</td>
+              <td style="color:var(--ink-secondary)">@${esc(l.admin_username)}</td>
+              <td style="color:var(--ink-muted);font-size:12px;white-space:nowrap">${fmtTime(l.created_at_ms)}</td>
+            </tr>
+          `).join("");
+        }
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function debounceLoadUsers() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(loadUsers, 200);
+    }
+
+    async function loadUsers() {
+      try {
+        const q = document.getElementById("user-search").value.trim();
+        const url = q ? `/v1/admin/users?q=${encodeURIComponent(q)}` : "/v1/admin/users";
+        const [d, ov] = await Promise.all([
+          api(url),
+          api("/v1/admin/overview").catch(() => null),
+        ]);
+        const seatPill = document.getElementById("users-seat-pill");
+        if (seatPill) seatPill.classList.add("hidden");
+        const tbody = document.getElementById("users-tbody");
+        if (!d.users || d.users.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--ink-muted);padding:28px;">${lang === "zh" ? "暂无成员" : "No members found"}</td></tr>`;
+          return;
+        }
+        const usersCache = {};
+        window.__adminUsersById = usersCache;
+        tbody.innerHTML = d.users.map((u) => {
+          usersCache[u.user_id] = u;
+          const status = u.is_disabled
+            ? `<span class="badge danger"><span class="badge-dot"></span>${lang === "zh" ? "已禁用" : "Disabled"}</span>`
+            : u.is_online
+              ? `<span class="badge ok"><span class="badge-dot"></span>${lang === "zh" ? "在线" : "Online"}</span>`
+              : `<span class="badge"><span class="badge-dot"></span>${lang === "zh" ? "正常" : "Active"}</span>`;
+          const pwBadge = u.must_change_password
+            ? ` <span class="badge warn"><span class="badge-dot"></span>${lang === "zh" ? "待改密" : "Temp PW"}</span>`
+            : "";
+          const titleTag = u.title
+            ? ` <span class="badge" style="margin-left:4px;height:19px;font-size:11px;font-weight:500;">${esc(u.title)}</span>`
+            : "";
+          return `
+            <tr>
+              <td>
+                <div class="user-cell">
+                  <div class="user-avatar">${esc(initialOf(u.display_name || u.account))}</div>
+                  <div>
+                    <div style="font-weight:580">${esc(u.display_name)}${titleTag}</div>
+                    <div class="mono" style="color:var(--ink-muted)">@${esc(u.account)}${u.email ? " · " + esc(u.email) : ""}</div>
+                  </div>
+                </div>
+              </td>
+              <td>${status}${pwBadge}</td>
+              <td class="tabular">${u.device_count} / ${u.session_count}</td>
+              <td class="mono tabular">${fmtBytes(u.blob_bytes)}</td>
+              <td style="font-size:12px;color:var(--ink-secondary);white-space:nowrap">${fmtTime(u.last_active_at_ms)}</td>
+              <td style="text-align:right">
+                <button class="btn-icon" onclick="openUserActionMenu(event, '${esc(u.user_id)}', '${esc(u.account)}', ${u.is_disabled ? "true" : "false"})" aria-label="Actions">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function checkNewUserAccount() {
+      const hint = document.getElementById("new-user-account-hint");
+      if (!hint) return null;
+      const val = document.getElementById("new-user-account").value.trim().toLowerCase();
+      if (!val) {
+        hint.style.display = "none";
+        return null;
+      }
+      if (!isValidAccountFormat(val)) {
+        const msg = lang === "zh"
+          ? "Account 仅限字母、数字、下划线 _ 和点 .（2–32 位）"
+          : "Account may only contain letters, numbers, '_' and '.' (2–32 chars)";
+        hint.textContent = msg;
+        hint.style.display = "block";
+        return msg;
+      }
+      const existing = Object.values(window.__adminUsersById || {}).some(
+        (u) => String(u.account || "").toLowerCase() === val
+      );
+      if (existing) {
+        const msg = lang === "zh"
+          ? `账号 @${val} 已存在，请更换其他 Account`
+          : `Account @${val} is already in use`;
+        hint.textContent = msg;
+        hint.style.display = "block";
+        return msg;
+      }
+      hint.style.display = "none";
+      return null;
+    }
+
+    function openCreateUserModal() {
+      document.getElementById("create-user-err").classList.add("hidden");
+      const hint = document.getElementById("new-user-account-hint");
+      if (hint) hint.style.display = "none";
+      document.getElementById("new-user-account").value = "";
+      document.getElementById("new-user-display").value = "";
+      document.getElementById("new-user-title").value = "";
+      document.getElementById("new-user-email").value = "";
+      document.getElementById("new-user-password").value = "";
+      document.getElementById("new-user-must-change").checked = true;
+      document.getElementById("modal-create-user").classList.remove("hidden");
+      setTimeout(() => document.getElementById("new-user-account").focus(), 40);
+    }
+
+    function openEditUserModal(userId) {
+      const u = (window.__adminUsersById || {})[userId];
+      if (!u) return;
+      document.getElementById("edit-user-err").classList.add("hidden");
+      document.getElementById("edit-user-id").value = u.user_id;
+      document.getElementById("edit-user-heading").textContent =
+        (lang === "zh" ? "编辑成员 · @" : "Edit Member · @") + u.account;
+      document.getElementById("edit-user-display").value = u.display_name || "";
+      document.getElementById("edit-user-title").value = u.title || "";
+      document.getElementById("edit-user-email").value = u.email || "";
+      document.getElementById("modal-edit-user").classList.remove("hidden");
+      setTimeout(() => document.getElementById("edit-user-title").focus(), 40);
+    }
+
+    async function handleEditUser(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("edit-user-err");
+      errEl.classList.add("hidden");
+      const userId = document.getElementById("edit-user-id").value;
+      try {
+        await api(`/v1/admin/users/${encodeURIComponent(userId)}`, {
+          method: "PATCH",
+          body: JSON.stringify({
+            display_name: document.getElementById("edit-user-display").value.trim(),
+            title: document.getElementById("edit-user-title").value.trim(),
+            email: document.getElementById("edit-user-email").value.trim(),
+          }),
+        });
+        closeModal("modal-edit-user");
+        showToast(lang === "zh" ? "成员资料已更新" : "Member profile updated");
+        loadUsers();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    let activeMenuTrigger = null;
+    function closeActionMenu() {
+      const menu = document.getElementById("action-menu");
+      if (menu) menu.classList.add("hidden");
+      if (activeMenuTrigger) {
+        activeMenuTrigger.classList.remove("open");
+        activeMenuTrigger = null;
+      }
+    }
+
+    function openActionMenuAt(triggerBtn, itemsHtml) {
+      const menu = document.getElementById("action-menu");
+      if (activeMenuTrigger === triggerBtn && !menu.classList.contains("hidden")) {
+        closeActionMenu();
+        return;
+      }
+      closeActionMenu();
+      activeMenuTrigger = triggerBtn;
+      triggerBtn.classList.add("open");
+      menu.innerHTML = itemsHtml;
+      menu.classList.remove("hidden");
+      const rect = triggerBtn.getBoundingClientRect();
+      const menuW = menu.offsetWidth || 180;
+      const menuH = menu.offsetHeight || 160;
+      let left = rect.right - menuW;
+      if (left < 12) left = 12;
+      let top = rect.bottom + 6;
+      if (top + menuH > window.innerHeight - 12) {
+        top = Math.max(12, rect.top - menuH - 6);
+      }
+      menu.style.left = left + "px";
+      menu.style.top = top + "px";
+    }
+
+    function openUserActionMenu(ev, userId, account, isDisabled) {
+      ev.stopPropagation();
+      const btn = ev.currentTarget;
+      const html = `
+        <button class="dropdown-item" onclick="closeActionMenu();openEditUserModal('${esc(userId)}')">
+          ${lang === "zh" ? "编辑资料 / 职位" : "Edit Profile / Title"}
+        </button>
+        <button class="dropdown-item" onclick="closeActionMenu();openDevices('${esc(userId)}','${esc(account)}')">
+          ${lang === "zh" ? "查看设备" : "View Devices"}
+        </button>
+        <button class="dropdown-item" onclick="closeActionMenu();resetPassword('${esc(userId)}','${esc(account)}')">
+          ${lang === "zh" ? "重置密码" : "Reset Password"}
+        </button>
+        <button class="dropdown-item" onclick="closeActionMenu();revokeSessions('${esc(userId)}','${esc(account)}')">
+          ${lang === "zh" ? "强制下线" : "Revoke Sessions"}
+        </button>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item ${isDisabled ? "" : "danger"}" onclick="closeActionMenu();toggleDisable('${esc(userId)}', ${!isDisabled})">
+          ${isDisabled ? (lang === "zh" ? "重新启用账号" : "Enable Account") : (lang === "zh" ? "禁用账号" : "Disable Account")}
+        </button>
+      `;
+      openActionMenuAt(btn, html);
+    }
+
+    function openReportActionMenu(ev, reportId, status) {
+      ev.stopPropagation();
+      const btn = ev.currentTarget;
+      const html = status === "open"
+        ? `
+          <button class="dropdown-item" onclick="closeActionMenu();updateReportStatus('${esc(reportId)}','resolved')">
+            ${lang === "zh" ? "标记为已处理" : "Mark Resolved"}
+          </button>
+          <button class="dropdown-item" onclick="closeActionMenu();updateReportStatus('${esc(reportId)}','dismissed')">
+            ${lang === "zh" ? "忽略此举报" : "Dismiss Report"}
+          </button>
+        `
+        : `
+          <button class="dropdown-item" onclick="closeActionMenu();updateReportStatus('${esc(reportId)}','open')">
+            ${lang === "zh" ? "重新打开" : "Reopen Report"}
+          </button>
+        `;
+      openActionMenuAt(btn, html);
+    }
+
+    document.addEventListener("click", (e) => {
+      const menu = document.getElementById("action-menu");
+      if (menu && !menu.classList.contains("hidden") && !menu.contains(e.target)) {
+        closeActionMenu();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeActionMenu();
+    });
+    window.addEventListener("scroll", closeActionMenu, true);
+
+    function showOnboardingCard(title, account, tempPassword) {
+      const serverUrl = window.location.origin;
+      const serverName = document.getElementById("nav-server-name").textContent || "Envra";
+      lastCredText =
+`Envra Account (${serverName})
+Server:   ${serverUrl}
+Account:   ${account}
+Password: ${tempPassword}
+Note:     You will be prompted to set a new password on first sign-in.`;
+      document.getElementById("cred-title").textContent = title;
+      document.getElementById("cred-card").textContent = lastCredText;
+      document.getElementById("modal-credentials").classList.remove("hidden");
+    }
+
+    async function copyOnboardingCard() {
+      try {
+        await navigator.clipboard.writeText(lastCredText);
+        showToast(lang === "zh" ? "已复制到剪贴板" : "Copied to clipboard");
+      } catch {
+        showToast("Copy failed");
+      }
+    }
+
+    async function handleCreateUser(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("create-user-err");
+      errEl.classList.add("hidden");
+      const accountErr = checkNewUserAccount();
+      if (accountErr) {
+        errEl.textContent = accountErr;
+        errEl.classList.remove("hidden");
+        return;
+      }
+      const customPw = document.getElementById("new-user-password").value.trim();
+      if (customPw) {
+        const pwErr = validatePasswordClient(customPw);
+        if (pwErr) {
+          errEl.textContent = pwErr;
+          errEl.classList.remove("hidden");
+          return;
+        }
+      }
+      try {
+        const res = await api("/v1/admin/users", {
+          method: "POST",
+          body: JSON.stringify({
+            account: document.getElementById("new-user-account").value.trim(),
+            display_name: document.getElementById("new-user-display").value.trim(),
+            title: document.getElementById("new-user-title").value.trim() || null,
+            email: document.getElementById("new-user-email").value.trim() || null,
+            password: customPw || null,
+            must_change_password: document.getElementById("new-user-must-change").checked,
+          }),
+        });
+        closeModal("modal-create-user");
+        if (currentTab === "users") loadUsers(); else loadOverview();
+        showOnboardingCard(
+          lang === "zh" ? `已创建成员 @${res.user.account}` : `Member @${res.user.account} Created`,
+          res.user.account,
+          res.temp_password
+        );
+      } catch (err) {
+        if (err.code === "seat_limit_reached") {
+          const p = err.payload || {};
+          const msg = lang === "zh"
+            ? `当前 Team License 席位已满（${p.active_seats ?? "?"}/${p.seat_limit ?? "?"}）。请在账单门户增购席位并更新 License，或先禁用离职成员以释放席位。`
+            : err.message;
+          errEl.innerHTML = `<div>${esc(msg)}</div><div style="margin-top:8px;"><button type="button" class="btn btn-sm" onclick="closeModal('modal-create-user');switchTab('settings');">${lang === "zh" ? "前往 Settings 更新 License →" : "Update License in Settings →"}</button></div>`;
+        } else {
+          errEl.textContent = err.message;
+        }
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    async function resetPassword(userId, account) {
+      if (!confirm(lang === "zh" ? `确定为 @${account} 重置密码并踢出所有已登录设备吗？` : `Reset password for @${account} and revoke all active sessions?`)) return;
+      try {
+        const res = await api(`/v1/admin/users/${encodeURIComponent(userId)}/reset-password`, {
+          method: "POST",
+          body: JSON.stringify({}),
+        });
+        loadUsers();
+        showOnboardingCard(
+          lang === "zh" ? `已重置 @${account} 的密码` : `Password Reset · @${account}`,
+          account,
+          res.temp_password
+        );
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function revokeSessions(userId, account) {
+      if (!confirm(lang === "zh" ? `强制下线 @${account} 的所有会话吗？` : `Revoke all active sessions for @${account}?`)) return;
+      try {
+        const res = await api(`/v1/admin/users/${encodeURIComponent(userId)}/revoke-sessions`, { method: "POST" });
+        showToast(lang === "zh" ? `已吊销 ${res.revoked_sessions} 个会话` : `Revoked ${res.revoked_sessions} session(s)`);
+        loadUsers();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function toggleDisable(userId, disable) {
+      try {
+        await api(`/v1/admin/users/${encodeURIComponent(userId)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ is_disabled: disable }),
+        });
+        showToast(disable ? (lang === "zh" ? "账号已禁用" : "Member disabled") : (lang === "zh" ? "账号已启用" : "Member enabled"));
+        loadUsers();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function openDevices(userId, account) {
+      document.getElementById("devices-title").textContent = (lang === "zh" ? "设备列表 · @" : "Devices · @") + account;
+      document.getElementById("devices-body").innerHTML = `<div style="padding:20px;color:var(--ink-muted)">Loading...</div>`;
+      document.getElementById("modal-devices").classList.remove("hidden");
+      try {
+        const d = await api(`/v1/admin/users/${encodeURIComponent(userId)}/devices`);
+        if (!d.devices || d.devices.length === 0) {
+          document.getElementById("devices-body").innerHTML = `<div style="padding:24px;text-align:center;color:var(--ink-muted)">${lang === "zh" ? "尚未登录任何设备" : "No registered devices yet."}</div>`;
+          return;
+        }
+        document.getElementById("devices-body").innerHTML = `
+          <table>
+            <thead><tr><th>Device</th><th>Platform</th><th>Last Seen</th><th></th></tr></thead>
+            <tbody>
+              ${d.devices.map((dev) => `
+                <tr>
+                  <td>
+                    <div style="font-weight:560">${esc(dev.device_name)}</div>
+                    <div class="mono" style="color:var(--ink-muted)">${esc(dev.device_id)}</div>
+                  </td>
+                  <td>${esc(dev.platform)}</td>
+                  <td style="font-size:12px;color:var(--ink-secondary)">${fmtTime(dev.last_seen_at_ms)}</td>
+                  <td>
+                    ${dev.revoked_at_ms
+                      ? `<span class="badge danger"><span class="badge-dot"></span>Revoked</span>`
+                      : `<button class="btn btn-sm btn-danger" onclick="revokeDevice('${esc(userId)}','${esc(dev.device_id)}','${esc(account)}')">Revoke</button>`}
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>`;
+      } catch (err) {
+        document.getElementById("devices-body").innerHTML = `<div style="padding:16px;"><div class="alert alert-danger">${esc(err.message)}</div></div>`;
+      }
+    }
+
+    async function revokeDevice(userId, deviceId, account) {
+      try {
+        await api(`/v1/admin/users/${encodeURIComponent(userId)}/devices/${encodeURIComponent(deviceId)}`, { method: "DELETE" });
+        showToast(lang === "zh" ? "设备已吊销" : "Device revoked");
+        openDevices(userId, account);
+        loadUsers();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function loadStorage() {
+      try {
+        const d = await api("/v1/admin/storage");
+        document.getElementById("storage-total-bytes").textContent = fmtBytes(d.total_bytes);
+        document.getElementById("storage-total-blobs").textContent = `${d.total_blobs} blobs`;
+        document.getElementById("storage-max-blob").textContent = `${d.max_blob_size_mb} MB`;
+        document.getElementById("storage-user-quota").textContent = `${d.user_storage_quota_mb} MB`;
+        document.getElementById("storage-retention").textContent = `${d.blob_retention_days}d`;
+        document.getElementById("prune-days").value = d.blob_retention_days;
+        const tbody = document.getElementById("storage-tbody");
+        const chart = document.getElementById("storage-chart");
+        if (!d.top_users || d.top_users.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--ink-muted);padding:26px;">${lang === "zh" ? "暂无加密附件" : "No encrypted blobs stored yet."}</td></tr>`;
+          chart.innerHTML = `<div style="margin:auto;color:var(--ink-muted);font-size:12px;">${lang === "zh" ? "暂无数据" : "No data"}</div>`;
+          return;
+        }
+        tbody.innerHTML = d.top_users.map((u) => `
+          <tr>
+            <td><span style="font-weight:560">${esc(u.display_name)}</span> <span class="mono" style="color:var(--ink-muted)">@${esc(u.account)}</span></td>
+            <td class="tabular">${u.blob_count}</td>
+            <td class="mono tabular">${fmtBytes(u.total_bytes)}</td>
+          </tr>
+        `).join("");
+
+        const top6 = d.top_users.slice(0, 6);
+        const maxB = Math.max(...top6.map((u) => Number(u.total_bytes || 0)), 1);
+        chart.innerHTML = top6.map((u) => {
+          const pct = Math.max(8, Math.round((Number(u.total_bytes || 0) / maxB) * 100));
+          return `
+            <div class="bar-col" title="@${esc(u.account)}: ${fmtBytes(u.total_bytes)}">
+              <div class="bar-track"><div class="bar-fill" style="height:${pct}%"></div></div>
+              <div class="bar-label">@${esc(u.account)}</div>
+            </div>`;
+        }).join("");
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function handlePruneStorage() {
+      const days = Number(document.getElementById("prune-days").value || 90);
+      if (!confirm(lang === "zh" ? `确定清理 ${days} 天前的加密附件吗？` : `Delete all encrypted blobs older than ${days} day(s)?`)) return;
+      try {
+        const res = await api("/v1/admin/storage/prune", {
+          method: "POST",
+          body: JSON.stringify({ older_than_days: days }),
+        });
+        showToast(lang === "zh"
+          ? `已清理 ${res.deleted_blobs} 个附件，释放 ${fmtBytes(res.freed_bytes)}`
+          : `Pruned ${res.deleted_blobs} blob(s), freed ${fmtBytes(res.freed_bytes)}`);
+        loadStorage();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function renderLicenseSummary(license, activeUsers) {
+      const box = document.getElementById("license-status-summary");
+      if (!box) return;
+      const titleEl = document.getElementById("license-card-title");
+      const clearBtn = document.getElementById("btn-clear-license");
+      const saveBtn = document.getElementById("btn-save-license");
+      const keyLabel = document.getElementById("license-key-label");
+      const helpEl = document.getElementById("license-help-text");
+      if (titleEl) titleEl.textContent = lang === "zh" ? "商业支持 / 企业授权（可选）" : "Commercial / Enterprise License (Optional)";
+      if (clearBtn) clearBtn.textContent = lang === "zh" ? "清除证书" : "Clear Key";
+      if (saveBtn) saveBtn.textContent = lang === "zh" ? "保存证书" : "Apply License";
+      if (keyLabel) keyLabel.textContent = lang === "zh" ? "离线授权证书（完全可选 · ENVRA1.<payload>.<signature>）" : "Offline License Certificate (Optional · ENVRA1.<payload>.<signature>)";
+      if (helpEl) helpEl.textContent = lang === "zh"
+        ? "Envra 核心功能永久免费且不设上限（不限成员人数、不限 AI Bot、完整 Task Threads）。Commercial 授权为自愿商业支持证书（含正规发票与优先支持），Enterprise 授权用于企业定制合规模块；客户端本地离线验证 Ed25519 签名，零外部上报。"
+        : "Core Envra is 100% free and unlimited (unlimited members, unlimited AI Bots, full Task Threads). Commercial licenses are voluntary support certificates for organizations, and Enterprise keys cover custom compliance add-ons. Verified strictly offline via Ed25519 with zero telemetry.";
+
+      if (!license) {
+        box.innerHTML = [
+          [lang === "zh" ? "当前版本" : "Edition", `<span class="badge ok"><span class="badge-dot"></span>${lang === "zh" ? "Free · 全功能无限制" : "Free · All Features Unlimited"}</span>`],
+          [lang === "zh" ? "人类成员" : "Human Members", `${activeUsers ?? 0} · ${lang === "zh" ? "不限人数" : "Unlimited"}`],
+          [lang === "zh" ? "AI Bot 配额" : "AI Bot Quota", lang === "zh" ? "不限数量 (Unlimited)" : "Unlimited"],
+        ].map(([k, v]) => `<div class="policy-row"><span class="policy-key">${k}</span><span class="policy-val">${v}</span></div>`).join("");
+        return;
+      }
+
+      const tierName = license.tier === "enterprise"
+        ? "Enterprise"
+        : (lang === "zh" ? "Commercial 支持者" : "Commercial Supporter");
+      box.innerHTML = [
+        [lang === "zh" ? "当前版本" : "Edition", `<span class="badge ok"><span class="badge-dot"></span>${esc(tierName)}</span>`],
+        [lang === "zh" ? "支持组织" : "Organization", esc(license.org || "—")],
+        [lang === "zh" ? "活跃成员" : "Active Members", `${activeUsers ?? 0} · ${lang === "zh" ? "不限人数" : "Unlimited"}`],
+        [lang === "zh" ? "绑定域名" : "Bound Host", `<span class="mono">${esc(license.bound_server_host || "*")}</span>`],
+        [lang === "zh" ? "有效期至" : "Valid Until", `<span class="mono">${esc(license.expires_at ? license.expires_at.slice(0, 10) : (lang === "zh" ? "永久" : "Never"))}</span>`],
+        [lang === "zh" ? "AI Bot 配额" : "AI Bot Quota", lang === "zh" ? "不限数量 (Unlimited)" : "Unlimited"],
+      ].map(([k, v]) => `<div class="policy-row"><span class="policy-key">${k}</span><span class="policy-val">${v}</span></div>`).join("");
+    }
+
+    async function loadSettings() {
+      try {
+        const [s, ov] = await Promise.all([
+          api("/v1/admin/settings"),
+          api("/v1/admin/overview").catch(() => null),
+        ]);
+        document.getElementById("set-server-name").value = s.server_name || "Envra";
+        document.getElementById("set-min-version").value = s.min_client_version || "0.1.0";
+        document.getElementById("set-max-blob").value = s.max_blob_size_mb;
+        document.getElementById("set-user-quota").value = s.user_storage_quota_mb;
+        document.getElementById("set-retention-days").value = s.blob_retention_days;
+        document.getElementById("set-announcement").value = s.announcement || "";
+        const licInput = document.getElementById("set-license-key");
+        if (licInput) licInput.value = s.team_license_key || "";
+        const licErr = document.getElementById("license-err");
+        if (licErr) licErr.classList.add("hidden");
+        renderLicenseSummary(ov ? ov.license : null, ov ? ov.active_users : 0);
+        initUpdateCard(ov ? ov.server_version : null);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function initUpdateCard(ver) {
+      const titleEl = document.getElementById("update-card-title");
+      const checkBtn = document.getElementById("btn-check-update");
+      const badge = document.getElementById("update-version-badge");
+      if (titleEl) titleEl.textContent = lang === "zh" ? "服务端与后台更新 (Relay & Admin)" : "Server & Admin Updates";
+      if (checkBtn) checkBtn.textContent = lang === "zh" ? "检查更新" : "Check for Updates";
+      const v = ver || window.__serverVersion || "0.1.0";
+      if (badge) badge.innerHTML = `<span class="badge-dot"></span>v${esc(v)}`;
+    }
+
+    async function checkServerUpdates() {
+      const btn = document.getElementById("btn-check-update");
+      const statusEl = document.getElementById("update-status-area");
+      const actionEl = document.getElementById("update-action-area");
+      const badge = document.getElementById("update-version-badge");
+      if (btn) btn.disabled = true;
+      statusEl.textContent = lang === "zh" ? "正在检查官方最新 Relay 与 Admin 版本..." : "Checking for latest Relay & Admin release...";
+      actionEl.classList.add("hidden");
+      try {
+        const u = await api("/v1/admin/updates/check");
+        if (badge) badge.innerHTML = `<span class="badge-dot"></span>v${esc(u.current_version)} · ${esc(u.runtime)}`;
+        if (u.check_error) {
+          statusEl.innerHTML = `<div style="color:var(--ink-secondary)">${lang === "zh" ? "暂时无法连接到更新服务器：" : "Could not reach update server: "} <span class="mono">${esc(u.check_error)}</span></div>`;
+          return;
+        }
+        if (!u.update_available) {
+          statusEl.innerHTML = `<span class="badge ok"><span class="badge-dot"></span>${lang === "zh" ? `当前已是最新版本 (v${esc(u.current_version)})` : `Up to date (v${esc(u.current_version)})`}</span>`;
+          return;
+        }
+        statusEl.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="badge warn"><span class="badge-dot"></span>${lang === "zh" ? `发现新版本 v${esc(u.latest_version)}` : `Update available: v${esc(u.latest_version)}`}</span>
+            ${u.published_at ? `<span style="font-size:11.5px;color:var(--ink-muted)">${esc(u.published_at.slice(0, 10))}</span>` : ""}
+          </div>
+          ${u.release_notes ? `<div style="background:var(--recessed);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:12.5px;white-space:pre-wrap;color:var(--ink);">${esc(u.release_notes)}</div>` : ""}
+        `;
+        actionEl.classList.remove("hidden");
+        if (u.can_self_update) {
+          actionEl.innerHTML = `
+            <button type="button" class="btn btn-primary" id="btn-apply-update">
+              ${lang === "zh" ? `一键更新并重启至 v${esc(u.latest_version)}` : `Update & Restart to v${esc(u.latest_version)}`}
+            </button>
+            <span style="margin-left:10px;font-size:12px;color:var(--ink-muted);">
+              ${u.has_deploy_hook
+                ? (lang === "zh" ? "通过已配置的部署钩子发起更新，制品校验由部署平台负责。" : "Triggers the configured deploy hook. Your deployment platform handles artifact verification.")
+                : (lang === "zh" ? "下载并校验 SHA-256 和 Ed25519 签名后重启。" : "Downloads, verifies SHA-256 and the Ed25519 signature, then restarts.")}
+            </span>
+          `;
+          document.getElementById("btn-apply-update").addEventListener("click", () => applyServerUpdate(u.latest_version));
+        } else {
+          actionEl.innerHTML = `
+            <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:6px;">
+              ${lang === "zh" ? `当前运行环境 (${esc(u.runtime)}) 需通过部署命令更新（或配置 ENVRA_DEPLOY_HOOK_URL 启用一键触发）：` : `Run this command on your host (${esc(u.runtime)}), or set ENVRA_DEPLOY_HOOK_URL for 1-click updates:`}
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <code class="mono" style="flex:1;padding:8px 10px;background:var(--recessed);border:1px solid var(--border);border-radius:8px;">${esc(u.update_command || "")}</code>
+              <button type="button" class="btn btn-sm" id="btn-copy-update">${lang === "zh" ? "复制" : "Copy"}</button>
+            </div>
+          `;
+          document.getElementById("btn-copy-update").addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(u.update_command || "");
+              showToast(lang === "zh" ? "已复制命令" : "Command copied");
+            } catch {
+              showToast(lang === "zh" ? "请手动复制命令" : "Copy the command manually");
+            }
+          });
+        }
+      } catch (err) {
+        statusEl.textContent = err.message;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function applyServerUpdate(targetVer) {
+      if (!confirm(lang === "zh"
+        ? `确定发起 Relay 与 Admin 更新至 v${targetVer} 吗？服务可能短暂中断。`
+        : `Start updating Relay & Admin to v${targetVer}? Service may be briefly interrupted.`)) return;
+      const btn = document.getElementById("btn-apply-update");
+      const statusEl = document.getElementById("update-status-area");
+      if (btn) btn.disabled = true;
+      statusEl.textContent = lang === "zh" ? "正在请求更新…" : "Requesting update…";
+      try {
+        const res = await api("/v1/admin/updates/apply", { method: "POST" });
+        const normalize = (version) => String(version || "").trim().replace(/^v/i, "");
+        const target = normalize(res.target_version || targetVer);
+        statusEl.textContent = lang === "zh"
+          ? `更新已发起，正在等待服务报告版本 v${target}…`
+          : `Update requested. Waiting for the server to report v${target}…`;
+        // A healthy old process can keep serving requests while deployment runs.
+        // The overview reports the same version as /updates/check on both runtimes.
+        for (let attempt = 0; attempt < 45; ++attempt) {
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+          try {
+            const overview = await api("/v1/admin/overview", { cache: "no-store", signal: AbortSignal.timeout(5000) });
+            if (target && normalize(overview.server_version) === target) {
+              showToast(lang === "zh" ? "服务已更新并重新上线！" : "Server updated and back online!");
+              setTimeout(() => window.location.reload(), 600);
+              return;
+            }
+          } catch (err) {
+            if (!adminToken) return;
+          }
+        }
+        statusEl.textContent = lang === "zh"
+          ? `尚未确认版本 v${target}。请检查部署日志，稍后刷新。`
+          : `Version v${target} has not been confirmed. Check deployment logs and refresh later.`;
+      } catch (err) {
+        if (btn) btn.disabled = false;
+        statusEl.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+      }
+    }
+
+    async function handleSaveLicense(e) {
+      e.preventDefault();
+      const errEl = document.getElementById("license-err");
+      errEl.classList.add("hidden");
+      const key = (document.getElementById("set-license-key").value || "").trim();
+      try {
+        const res = await api("/v1/admin/license", {
+          method: "PUT",
+          body: JSON.stringify({ license_key: key }),
+        });
+        renderLicenseSummary(res.license, res.active_users);
+        showToast(res.license
+          ? (lang === "zh" ? "Team License 已更新" : "Team License updated")
+          : (lang === "zh" ? "已切换回免费版" : "Reverted to Free plan"));
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    async function handleClearLicense() {
+      if (!confirm(lang === "zh" ? "确定清除 Team License 并恢复为免费版吗？" : "Clear the Team License and revert to Free plan?")) return;
+      document.getElementById("set-license-key").value = "";
+      await handleSaveLicense({ preventDefault() {} });
+    }
+
+    async function handleSaveSettings(e) {
+      e.preventDefault();
+      try {
+        const s = await api("/v1/admin/settings", {
+          method: "PATCH",
+          body: JSON.stringify({
+            server_name: document.getElementById("set-server-name").value.trim(),
+            min_client_version: document.getElementById("set-min-version").value.trim(),
+            max_blob_size_mb: Number(document.getElementById("set-max-blob").value),
+            user_storage_quota_mb: Number(document.getElementById("set-user-quota").value),
+            blob_retention_days: Number(document.getElementById("set-retention-days").value),
+            announcement: document.getElementById("set-announcement").value,
+          }),
+        });
+        document.getElementById("nav-server-name").textContent = s.server_name;
+        showToast(lang === "zh" ? "设置已保存" : "Settings saved");
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function loadReports() {
+      try {
+        const [rData, fData] = await Promise.all([
+          api("/v1/admin/reports"),
+          api("/v1/admin/feedback").catch(() => ({ feedback: [] })),
+        ]);
+        const rBody = document.getElementById("reports-tbody");
+        const reports = rData.reports || [];
+        if (reports.length === 0) {
+          rBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--ink-muted);padding:26px;">${lang === "zh" ? "暂无举报记录" : "No abuse reports."}</td></tr>`;
+        } else {
+          rBody.innerHTML = reports.map((r) => {
+            const st = r.status === "open"
+              ? `<span class="badge warn"><span class="badge-dot"></span>${lang === "zh" ? "待处理" : "Open"}</span>`
+              : r.status === "resolved"
+                ? `<span class="badge ok"><span class="badge-dot"></span>${lang === "zh" ? "已处理" : "Resolved"}</span>`
+                : `<span class="badge"><span class="badge-dot"></span>${lang === "zh" ? "已忽略" : "Dismissed"}</span>`;
+            return `
+              <tr>
+                <td>${st}</td>
+                <td>
+                  <div style="font-weight:560">${esc(r.target_title || r.target_id)}</div>
+                  <div class="mono" style="color:var(--ink-muted)">${esc(r.target_kind)} · ${esc(r.target_id)}</div>
+                </td>
+                <td>
+                  <div style="font-weight:560">${esc(r.reason)}</div>
+                  ${r.details ? `<div style="font-size:12px;color:var(--ink-secondary)">${esc(r.details)}</div>` : ""}
+                  ${r.excerpt ? `<div class="mono" style="font-size:11.5px;color:var(--ink-muted);margin-top:3px;">“${esc(r.excerpt)}”</div>` : ""}
+                </td>
+                <td class="mono">@${esc(r.reporter_account)}</td>
+                <td style="font-size:12px;color:var(--ink-secondary);white-space:nowrap">${fmtTime(r.created_at_ms)}</td>
+                <td style="text-align:right">
+                  <button class="btn-icon" onclick="openReportActionMenu(event, '${esc(r.report_id)}', '${esc(r.status)}')" aria-label="Actions">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+                  </button>
+                </td>
+              </tr>`;
+          }).join("");
+        }
+
+        const fBody = document.getElementById("feedback-tbody");
+        const items = fData.feedback || [];
+        if (items.length === 0) {
+          fBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--ink-muted);padding:24px;">${lang === "zh" ? "暂无用户反馈" : "No feedback submitted yet."}</td></tr>`;
+        } else {
+          fBody.innerHTML = items.map((f) => `
+            <tr>
+              <td class="mono">@${esc(f.user_account)}</td>
+              <td>${esc(f.message)}</td>
+              <td class="mono" style="color:var(--ink-muted)">${esc(f.app_version || "—")}</td>
+              <td style="font-size:12px;color:var(--ink-secondary);white-space:nowrap">${fmtTime(f.created_at_ms)}</td>
+            </tr>
+          `).join("");
+        }
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function updateReportStatus(reportId, status) {
+      try {
+        await api(`/v1/admin/reports/${encodeURIComponent(reportId)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ status }),
+        });
+        showToast(lang === "zh" ? "举报状态已更新" : "Report updated");
+        loadReports();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function loadAuditLogs() {
+      try {
+        const d = await api("/v1/admin/audit-logs");
+        const tbody = document.getElementById("audit-tbody");
+        if (!d.logs || d.logs.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--ink-muted);padding:26px;">No audit logs yet.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = d.logs.map((l) => `
+          <tr>
+            <td style="font-size:12px;color:var(--ink-secondary);white-space:nowrap">${fmtTime(l.created_at_ms)}</td>
+            <td class="mono">@${esc(l.admin_username)}</td>
+            <td><span class="badge">${esc(l.action)}</span></td>
+            <td class="mono">${esc(l.target)}</td>
+            <td style="color:var(--ink-secondary)">${esc(l.detail)}</td>
+          </tr>
+        `).join("");
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

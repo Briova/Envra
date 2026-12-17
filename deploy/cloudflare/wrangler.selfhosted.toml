@@ -1,0 +1,43 @@
+name = "envra-selfhosted"
+main = "src/index.ts"
+compatibility_date = "2025-02-04"
+workers_dev = true
+
+# Optional custom domain (top-level setting):
+# routes = [{ pattern = "chat.yourcompany.com", custom_domain = true }]
+
+[triggers]
+crons = ["15 * * * *"]
+
+[vars]
+# Public registration is disabled. Before first setup, configure a Worker secret:
+# npx wrangler secret put ENVRA_BOOTSTRAP_TOKEN --config wrangler.selfhosted.toml
+ENVRA_MODE = "self_hosted"
+# Optional: configure a Cloudflare / GitHub Actions deploy hook to enable 1-click updates inside /admin:
+# ENVRA_DEPLOY_HOOK_URL = "https://api.cloudflare.com/client/v4/..."
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
+
+# Replace with your own D1 database created via: npx wrangler d1 create envra-db
+[[d1_databases]]
+binding = "DB"
+database_name = "envra-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# Optional R2 bucket for large encrypted file & avatar relay:
+# Create with: npx wrangler r2 bucket create envra-blobs
+# [[r2_buckets]]
+# binding = "BLOBS_R2"
+# bucket_name = "envra-blobs"
+
+[[durable_objects.bindings]]
+name = "USER_HUB"
+class_name = "UserHubDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["UserHubDO"]

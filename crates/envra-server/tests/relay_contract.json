@@ -1,0 +1,54 @@
+{
+  "account": {
+    "account": "Contract_User",
+    "display_name": "Relay Contract",
+    "password": "Example-Contract-42",
+    "device_name": "Test device",
+    "device_id": "dev_contract",
+    "platform": "cli",
+    "account_identity_pk_b64": "YWNjb3VudA==",
+    "device_mls_sig_pk_b64": "aW5pdGlhbA==",
+    "device_cert": {
+      "user_id": "pending", "device_id": "dev_contract", "device_mls_sig_pk_b64": "aW5pdGlhbA==",
+      "created_at_ms": 1000, "expires_at_ms": 9999999999999, "signature_b64": "Zml4dHVyZQ=="
+    }
+  },
+  "auth_response": {
+    "account": "contract_user", "display_name": "Relay Contract", "device_id": "dev_contract",
+    "account_identity_pk_b64": "YWNjb3VudA==", "must_change_password": false, "avatar_updated_at_ms": 0
+  },
+  "login_failures": [
+    { "override": { "account": "no_such_user" }, "status": 401, "code": "unauthorized" },
+    { "override": { "password": "NotThePassword" }, "status": 401, "code": "unauthorized" }
+  ],
+  "disabled_login": { "status": 403, "code": "forbidden" },
+  "authorization_failures": [
+    { "path": "/v1/contacts", "status": 401, "code": "unauthorized" },
+    { "path": "/v1/blobs/blb_missing/raw", "token": "tok_invalid", "status": 401, "code": "unauthorized" }
+  ],
+  "certificate": {
+    "device_id": "dev_contract", "device_mls_sig_pk_b64": "ZmluYWw=",
+    "created_at_ms": 1001, "expires_at_ms": 9999999999999, "signature_b64": "Zml4dHVyZQ=="
+  },
+  "invalid_subject": { "status": 400, "code": "bad_request" },
+  "certificate_only_upload": { "stored_count": 0, "total_available": 0 },
+  "uploads": [
+    {
+      "path": "/v1/blobs/raw", "header_sha256": "raw-hash", "raw_b64": "/wABfg==",
+      "response": { "ciphertext_size": 4, "sha256": "raw-hash" },
+      "download_b64": "/wABfg=="
+    },
+    {
+      "path": "/v1/blobs", "json": { "ciphertext_b64": "AAECA/8=", "sha256": "legacy-hash" },
+      "response": { "ciphertext_size": 5, "sha256": "legacy-hash" },
+      "download_b64": "AAECA/8="
+    }
+  ],
+  "blob_failures": [
+    { "path": "/v1/blobs/raw", "raw_b64": "", "status": 400, "code": "bad_request" },
+    { "path": "/v1/blobs", "json": { "sha256": "bad", "ciphertext_b64": "YQ==YQ==" }, "status": 400, "code": "bad_request" },
+    { "path": "/v1/blobs/raw", "byte_count": 1048577, "status": 413, "code": "payload_too_large" },
+    { "path": "/v1/blobs/blb_missing", "status": 404, "code": "not_found" },
+    { "path": "/v1/blobs/blb_missing/raw", "status": 404, "code": "not_found" }
+  ]
+}

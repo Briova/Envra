@@ -1,0 +1,20 @@
+name: Relay export check
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup default stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test Rust and Worker against the shared Relay contract in the standalone export
+        run: bash scripts/check-relay-export.sh

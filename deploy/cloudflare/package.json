@@ -1,0 +1,20 @@
+{
+  "name": "envra-relay",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/Briova/envra-relay",
+  "repository": "https://github.com/Briova/envra-relay",
+  "scripts": {
+    "deploy": "wrangler deploy --config wrangler.selfhosted.toml",
+    "dev": "wrangler dev --local --config wrangler.selfhosted.toml",
+    "test": "node --test tests/*.test.mjs",
+    "test:local": "node build-single-file.mjs && node tests/local-smoke.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250204.0",
+    "typescript": "^5.7.3",
+    "wrangler": "4.99.0"
+  }
+}

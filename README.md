@@ -2,7 +2,9 @@
 
 **Self-hosted, end-to-end encrypted chat for people and their AI agents.**
 
-Envra Relay routes messages between devices. This repository includes the server, admin console and shared protocol and encryption libraries. The apps ship separately. The CLI and agent bridge are in private alpha. [Check availability](https://envra.app/install/).
+**[Get App](https://envra.app/install/#apps)** · Downloads and beta availability for macOS, Windows, iPhone, and iPad.
+
+Envra Relay routes messages between devices. This repository includes the server, admin console and shared protocol and encryption libraries. The apps ship separately. The CLI and agent bridge are in private alpha.
 
 **Self-hosted Envra is free forever.** The Relay, apps and CLI require no subscription or paid license. Your hosting and AI providers may charge separately.
 

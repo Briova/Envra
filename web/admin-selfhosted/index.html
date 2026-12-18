@@ -930,7 +930,7 @@
         <button class="btn btn-sm" onclick="toggleLang()" id="lang-btn-setup">中文</button>
       </div>
       <h1 data-i18n="setupTitle">Initialize Envra Server</h1>
-      <p class="sub" data-i18n="setupSub">Create the first Super Admin account. Once completed, the one-time setup token is permanently burned.</p>
+      <p class="sub" data-i18n="setupSub">Create the first administrator account. You can use the setup token only once.</p>
       <div id="setup-err" class="alert alert-danger hidden"></div>
       <form onsubmit="handleBootstrap(event)">
         <div class="field" id="setup-token-field">
@@ -969,7 +969,7 @@
         <button class="btn btn-sm" onclick="toggleLang()" id="lang-btn-login">中文</button>
       </div>
       <h1 data-i18n="loginTitle">Admin Sign In</h1>
-      <p class="sub" data-i18n="loginSub">Self-hosted zero-knowledge administration.</p>
+      <p class="sub" data-i18n="loginSub">Manage your self-hosted Envra Relay.</p>
       <div id="login-err" class="alert alert-danger hidden"></div>
       <form onsubmit="handleLogin(event)">
         <div class="field">
@@ -1016,7 +1016,7 @@
         </button>
         <button class="nav-item" data-tab="reports" onclick="switchTab('reports')">
           <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
-          <span data-i18n="navReports">Reports</span>
+          <span data-i18n="navReports">Reports &amp; Feedback</span>
         </button>
         <button class="nav-item" data-tab="audit" onclick="switchTab('audit')">
           <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
@@ -1036,9 +1036,9 @@
         <div class="e2ee-note">
           <strong>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <span data-i18n="e2eeTitle">Zero-Knowledge E2EE</span>
+            <span data-i18n="e2eeTitle">Chat privacy</span>
           </strong>
-          <span data-i18n="e2eeNotice">Accounts &amp; quotas only. Plaintext chats and keys never reach the server.</span>
+          <span data-i18n="e2eeNotice">Chat messages and files are end-to-end encrypted. Admins can see metadata and read submitted reports and feedback.</span>
         </div>
 
         <div class="profile-card">
@@ -1197,10 +1197,9 @@
           <div class="page-header">
             <div>
               <h1 class="page-title" data-i18n="navUsers">Members</h1>
-              <div class="page-sub" data-i18n="usersSubtitle">Provision accounts with zero email required. Members bind their own E2EE identity on first sign-in.</div>
+              <div class="page-sub" data-i18n="usersSubtitle">Create a member account for each person. Email is optional. Members set up encryption on their devices at first sign-in.</div>
             </div>
             <div class="toolbar">
-              <span id="users-seat-pill" class="badge hidden"></span>
               <input id="user-search" type="text" placeholder="Filter by account or name..." style="width:220px;height:32px;" oninput="debounceLoadUsers()" />
               <button class="btn btn-primary" onclick="openCreateUserModal()" data-i18n="createUser">+ New Member</button>
             </div>
@@ -1292,7 +1291,7 @@
           <div class="page-header">
             <div>
               <h1 class="page-title" data-i18n="navSettings">Settings</h1>
-              <div class="page-sub" data-i18n="settingsSubtitle">Served dynamically via /v1/server/info to all connected Envra apps.</div>
+              <div class="page-sub" data-i18n="settingsSubtitle">Manage the server name, client requirements and attachment limits.</div>
             </div>
           </div>
 
@@ -1335,36 +1334,16 @@
             </div>
           </form>
 
-          <form class="card hidden" onsubmit="handleSaveLicense(event)" style="margin-top:16px;">
-            <div class="card-head">
-              <span class="card-title" id="license-card-title">Commercial / Enterprise License</span>
-              <div class="toolbar">
-                <button class="btn btn-sm" type="button" id="btn-clear-license" onclick="handleClearLicense()">Clear Key</button>
-                <button class="btn btn-primary btn-sm" type="submit" id="btn-save-license">Apply License</button>
-              </div>
-            </div>
-            <div class="card-body">
-              <div id="license-status-summary" class="policy-list" style="border:1px solid var(--border);border-radius:10px;margin-bottom:14px;overflow:hidden;"></div>
-              <div class="field" style="margin-bottom:6px;">
-                <label id="license-key-label">Optional Certificate (ENVRA1.&lt;payload&gt;.&lt;signature&gt;)</label>
-                <textarea id="set-license-key" class="mono" style="min-height:84px;font-size:11.5px;word-break:break-all;" placeholder="ENVRA1.eyJ2IjoxLCJ0aWVyIjoiY29tbWVyY2lhbCIs..."></textarea>
-              </div>
-              <div id="license-help-text" style="font-size:12px;color:var(--ink-secondary);line-height:1.5;">
-                Self-hosted Envra Relay is open source (Apache-2.0) and free with no member or agent limits.
-              </div>
-              <div id="license-err" class="alert alert-danger hidden" style="margin-top:10px;"></div>
-            </div>
-          </form>
-
           <div class="card" style="margin-top:16px;">
             <div class="card-head">
-              <span class="card-title">Support &amp; Contact</span>
+              <span class="card-title" data-i18n="supportTitle">Support &amp; Contact</span>
             </div>
             <div class="card-body">
               <div class="policy-list" style="border:1px solid var(--border);border-radius:10px;overflow:hidden;">
-                <div class="policy-row"><span class="policy-key">Support Email</span><span class="policy-val mono">support@envra.app · ggbonddev@outlook.com</span></div>
-                <div class="policy-row"><span class="policy-key">Security Reports</span><span class="policy-val mono">security@envra.app</span></div>
-                <div class="policy-row"><span class="policy-key">Privacy &amp; Legal</span><span class="policy-val mono">privacy@envra.app · legal@envra.app</span></div>
+                <div class="policy-row"><span class="policy-key" data-i18n="supportEmail">Support</span><span class="policy-val mono">support@envra.app</span></div>
+                <div class="policy-row"><span class="policy-key" data-i18n="securityEmail">Security Reports</span><span class="policy-val mono">security@envra.app</span></div>
+                <div class="policy-row"><span class="policy-key" data-i18n="privacyEmail">Privacy</span><span class="policy-val mono">privacy@envra.app</span></div>
+                <div class="policy-row"><span class="policy-key" data-i18n="legalEmail">Legal</span><span class="policy-val mono">legal@envra.app</span></div>
               </div>
             </div>
           </div>
@@ -1379,8 +1358,9 @@
             </div>
             <div class="card-body">
               <div id="update-status-area" style="font-size:13px;color:var(--ink-secondary);line-height:1.55;">
-                Click "Check for Updates" to check for newer Relay &amp; Admin releases.
+                <span data-i18n="updateHint">Check the configured update feed for new Relay versions.</span>
               </div>
+              <a href="https://github.com/Briova/envra-relay/releases" target="_blank" rel="noopener noreferrer" data-i18n="manualVersionCheck" style="display:inline-block;margin-top:8px;color:var(--ink);font-size:13px;">Compare versions on GitHub Releases</a>
               <div id="update-action-area" class="hidden" style="margin-top:14px;"></div>
             </div>
           </div>
@@ -1391,7 +1371,7 @@
           <div class="page-header">
             <div>
               <h1 class="page-title" data-i18n="navReports">Reports &amp; Feedback</h1>
-              <div class="page-sub" data-i18n="reportsSubtitle">User-submitted abuse reports (only explicitly attached excerpts) and product feedback.</div>
+              <div class="page-sub" data-i18n="reportsSubtitle">Reports can include a reason, details and any excerpt a member chooses to share. Reports and feedback identify the sender and do not expire automatically.</div>
             </div>
             <button class="btn" onclick="loadReports()" data-i18n="refresh">Refresh</button>
           </div>
@@ -1426,8 +1406,8 @@
                 <thead>
                   <tr>
                     <th data-i18n="colUser">Member</th>
-                    <th data-i18n="colDetail">Message</th>
-                    <th>Version</th>
+                    <th data-i18n="feedbackMessage">Message</th>
+                    <th data-i18n="appVersion">App Version</th>
                     <th data-i18n="colTime">Time</th>
                   </tr>
                 </thead>
@@ -1442,7 +1422,7 @@
           <div class="page-header">
             <div>
               <h1 class="page-title" data-i18n="navAudit">Audit Logs</h1>
-              <div class="page-sub" data-i18n="auditSubtitle">Immutable log of account, policy, and storage actions.</div>
+              <div class="page-sub" data-i18n="auditSubtitle">Review changes to accounts, policies and storage.</div>
             </div>
             <button class="btn" onclick="loadAuditLogs()" data-i18n="refresh">Refresh</button>
           </div>
@@ -1559,7 +1539,7 @@
       </div>
       <div class="modal-body">
         <div style="color:var(--ink-secondary);font-size:12.5px;" data-i18n="credHint">
-          Send this onboarding card to the user. The temporary password is only shown once.
+          Share this card privately with the member. The temporary password is shown only once.
         </div>
         <div id="cred-card" class="onboarding-box"></div>
       </div>
@@ -1588,7 +1568,7 @@
     const I18N = {
       en: {
         setupTitle: "Initialize Envra Server",
-        setupSub: "Create the first Super Admin account. Once completed, the one-time setup token is permanently burned.",
+        setupSub: "Create the first administrator account. You can use the setup token only once.",
         setupToken: "One-Time Setup Token",
         serverName: "Server Name",
         adminUsername: "Admin Username",
@@ -1599,7 +1579,7 @@
         passwordRuleHint: "At least 8 chars with A-Z, a-z, 0-9. Avoid spaces or unsafe symbols (< > ' \" ` \\ ;).",
         completeSetup: "Complete Setup",
         loginTitle: "Admin Sign In",
-        loginSub: "Self-hosted zero-knowledge administration.",
+        loginSub: "Manage your self-hosted Envra Relay.",
         signIn: "Sign In",
         selfHostedBadge: "Self-Hosted",
         groupMain: "Main Menu",
@@ -1608,16 +1588,26 @@
         navOverview: "Overview",
         navUsers: "Members",
         navStorage: "Storage",
-        navReports: "Reports",
-        reportsSubtitle: "User-submitted abuse reports (only explicitly attached excerpts) and product feedback.",
+        navReports: "Reports & Feedback",
+        reportsSubtitle: "Reports can include a reason, details and any excerpt a member chooses to share. Reports and feedback identify the sender and do not expire automatically.",
         reportsTitle: "Abuse Reports",
         feedbackTitle: "User Feedback",
+        feedbackMessage: "Message",
+        appVersion: "App Version",
+        supportTitle: "Support & Contact",
+        supportEmail: "Support",
+        securityEmail: "Security Reports",
+        privacyEmail: "Privacy",
+        legalEmail: "Legal",
+        updateHint: "Check the configured update feed for new Relay versions.",
+        manualVersionCheck: "Compare versions on GitHub Releases",
+        updateCheckFailed: "Update check failed. Check GitHub Releases manually.",
         colReason: "Reason & Detail",
         colReporter: "Reporter",
         navSettings: "Settings",
         navAudit: "Audit Logs",
-        e2eeTitle: "Zero-Knowledge E2EE",
-        e2eeNotice: "Accounts & quotas only. Plaintext chats and keys never reach the server.",
+        e2eeTitle: "Chat privacy",
+        e2eeNotice: "Chat messages and files are end-to-end encrypted. Admins can see metadata and read submitted reports and feedback.",
         superAdmin: "Super Admin",
         refresh: "Refresh",
         kpiOnline: "Online Now",
@@ -1629,7 +1619,7 @@
         viewAll: "View All",
         serverPolicySummary: "Server Policy",
         editSettings: "Edit",
-        usersSubtitle: "Provision accounts with zero email required. Members bind their own E2EE identity on first sign-in.",
+        usersSubtitle: "Create a member account for each person. Email is optional. Members set up encryption on their devices at first sign-in.",
         createUser: "+ New Member",
         colUser: "Member",
         colStatus: "Status",
@@ -1649,7 +1639,7 @@
         topStorageUsers: "Top Members by Blob Usage",
         storageDistribution: "Distribution",
         colBlobCount: "Blobs",
-        settingsSubtitle: "Served dynamically via /v1/server/info to all connected Envra apps.",
+        settingsSubtitle: "Manage the server name, client requirements and attachment limits.",
         generalPolicy: "Identity & Policy",
         minClientVersion: "Minimum Client Version",
         openRegistration: "Allow Self-Registration",
@@ -1661,7 +1651,7 @@
         retentionDays: "Blob Retention (Days)",
         announcementLabel: "Login Screen Announcement (optional)",
         saveSettings: "Save Changes",
-        auditSubtitle: "Immutable log of account, policy, and storage actions.",
+        auditSubtitle: "Review changes to accounts, policies and storage.",
         colTime: "Time",
         colAdmin: "Admin",
         colAction: "Action",
@@ -1676,13 +1666,13 @@
         forceChangePw: "Require password change on first login",
         cancel: "Cancel",
         create: "Create Member",
-        credHint: "Send this onboarding card to the user. The temporary password is only shown once.",
+        credHint: "Share this card privately with the member. The temporary password is shown only once.",
         copyCard: "Copy Card",
         done: "Done",
       },
       zh: {
         setupTitle: "初始化 Envra 服务器",
-        setupSub: "创建首个超级管理员账号。完成后，一次性 Setup Token 将永久销毁。",
+        setupSub: "创建首个管理员账号。初始化令牌使用后即失效。",
         setupToken: "一次性 Setup Token",
         serverName: "服务器名称",
         adminUsername: "管理员用户名",
@@ -1693,7 +1683,7 @@
         passwordRuleHint: "至少 8 位，需含大小写字母和数字；不可含空格或 < > ' \" ` \\ ; 等危险符号。",
         completeSetup: "完成初始化",
         loginTitle: "登录管理后台",
-        loginSub: "自托管零知识管理控制台。",
+        loginSub: "登录自托管的 Envra Relay 管理后台。",
         signIn: "登录",
         selfHostedBadge: "自托管实例",
         groupMain: "主菜单",
@@ -1703,15 +1693,25 @@
         navUsers: "成员管理",
         navStorage: "存储治理",
         navReports: "举报与反馈",
-        reportsSubtitle: "用户主动提交的举报记录（仅包含举报人主动附带的摘录）与产品反馈。",
+        reportsSubtitle: "举报包含原因、详情及成员主动附上的消息摘录。举报和反馈均显示提交人的账号，且不会自动过期。",
         reportsTitle: "举报列表",
         feedbackTitle: "用户反馈",
+        feedbackMessage: "反馈内容",
+        appVersion: "应用版本",
+        supportTitle: "支持与联系",
+        supportEmail: "技术支持",
+        securityEmail: "安全漏洞报告",
+        privacyEmail: "隐私咨询",
+        legalEmail: "法律事务",
+        updateHint: "通过配置的更新源检查 Relay 新版本。",
+        manualVersionCheck: "前往 GitHub Releases 核对版本",
+        updateCheckFailed: "检查更新失败，请在 GitHub Releases 手动核对版本。",
         colReason: "原因与详情",
         colReporter: "举报人",
         navSettings: "服务器设置",
         navAudit: "审计日志",
-        e2eeTitle: "零知识端到端加密",
-        e2eeNotice: "仅管理账号与配额，明文消息与私钥永不触达服务器。",
+        e2eeTitle: "聊天隐私",
+        e2eeNotice: "聊天消息与附件采用端到端加密。管理员可见元数据，也可阅读成员提交的举报和反馈。",
         superAdmin: "超级管理员",
         refresh: "刷新",
         kpiOnline: "当前在线",
@@ -1723,7 +1723,7 @@
         viewAll: "查看全部",
         serverPolicySummary: "当前服务器策略",
         editSettings: "编辑",
-        usersSubtitle: "无需配置邮件服务即可发号；成员首次登录时在本地生成并绑定端到端加密身份。",
+        usersSubtitle: "为每位成员单独创建账号，邮箱选填。成员首次登录时会在自己的设备上生成加密密钥。",
         createUser: "+ 新建成员",
         colUser: "成员",
         colStatus: "状态",
@@ -1743,7 +1743,7 @@
         topStorageUsers: "成员存储排行",
         storageDistribution: "占用分布",
         colBlobCount: "文件数",
-        settingsSubtitle: "所有连接的 Envra 客户端会自动拉取 /v1/server/info 策略。",
+        settingsSubtitle: "管理服务器名称、客户端版本要求和附件限制。",
         generalPolicy: "身份与策略",
         minClientVersion: "最低客户端版本",
         openRegistration: "允许自由注册",
@@ -1755,7 +1755,7 @@
         retentionDays: "附件保留期（天）",
         announcementLabel: "登录页公告（可选）",
         saveSettings: "保存更改",
-        auditSubtitle: "所有账号、策略与存储敏感操作均留痕。",
+        auditSubtitle: "查看账号、策略与存储的操作记录。",
         colTime: "时间",
         colAdmin: "管理员",
         colAction: "操作",
@@ -1770,7 +1770,7 @@
         forceChangePw: "首次登录强制修改密码",
         cancel: "取消",
         create: "创建成员",
-        credHint: "请复制以下入职凭据发给成员，临时密码仅展示这一次。",
+        credHint: "请私下将登录凭据发给对应成员。临时密码仅显示一次。",
         copyCard: "复制凭据卡片",
         done: "完成",
       }
@@ -1789,6 +1789,7 @@
     }
 
     function applyI18n() {
+      document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         el.textContent = t(el.dataset.i18n);
       });
@@ -2128,12 +2129,8 @@
           document.getElementById("nav-server-name").textContent = d.settings.server_name || "Envra";
           document.getElementById("kpi-retention-inline").textContent = `${d.settings.blob_retention_days}d retention`;
           if (d.server_version) window.__serverVersion = d.server_version;
-          const planBadge = d.license
-            ? `<span class="badge ok"><span class="badge-dot"></span>${esc(d.license.tier === "enterprise" ? "Enterprise" : (lang === "zh" ? "Commercial 支持者" : "Commercial Supporter"))}${d.license.org ? ` · ${esc(d.license.org)}` : ""}</span>`
-            : `<span class="badge ok"><span class="badge-dot"></span>${lang === "zh" ? "免费版（全功能无限制）" : "Free (All Features Unlimited)"}</span>`;
           const policyRows = [
             [lang === "zh" ? "服务端版本" : "Server & Admin", `<span class="mono">v${esc(d.server_version || "0.1.0")}</span> <button class="btn btn-sm" style="margin-left:8px;height:22px;padding:0 8px;font-size:11px;" onclick="switchTab('settings');setTimeout(checkServerUpdates,120);">${lang === "zh" ? "检查更新" : "Check Updates"}</button>`],
-            [lang === "zh" ? "当前版本" : "Plan & License", planBadge],
             [lang === "zh" ? "账号签发" : "Account Provisioning",
               `<span class="badge ok"><span class="badge-dot"></span>${lang === "zh" ? "仅管理员发号" : "Admin Only"}</span>`],
             [lang === "zh" ? "成员通讯录" : "Workspace Contacts",
@@ -2175,12 +2172,7 @@
       try {
         const q = document.getElementById("user-search").value.trim();
         const url = q ? `/v1/admin/users?q=${encodeURIComponent(q)}` : "/v1/admin/users";
-        const [d, ov] = await Promise.all([
-          api(url),
-          api("/v1/admin/overview").catch(() => null),
-        ]);
-        const seatPill = document.getElementById("users-seat-pill");
-        if (seatPill) seatPill.classList.add("hidden");
+        const d = await api(url);
         const tbody = document.getElementById("users-tbody");
         if (!d.users || d.users.length === 0) {
           tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--ink-muted);padding:28px;">${lang === "zh" ? "暂无成员" : "No members found"}</td></tr>`;
@@ -2466,15 +2458,7 @@ Note:     You will be prompted to set a new password on first sign-in.`;
           res.temp_password
         );
       } catch (err) {
-        if (err.code === "seat_limit_reached") {
-          const p = err.payload || {};
-          const msg = lang === "zh"
-            ? `当前 Team License 席位已满（${p.active_seats ?? "?"}/${p.seat_limit ?? "?"}）。请在账单门户增购席位并更新 License，或先禁用离职成员以释放席位。`
-            : err.message;
-          errEl.innerHTML = `<div>${esc(msg)}</div><div style="margin-top:8px;"><button type="button" class="btn btn-sm" onclick="closeModal('modal-create-user');switchTab('settings');">${lang === "zh" ? "前往 Settings 更新 License →" : "Update License in Settings →"}</button></div>`;
-        } else {
-          errEl.textContent = err.message;
-        }
+        errEl.textContent = err.message;
         errEl.classList.remove("hidden");
       }
     }
@@ -2624,44 +2608,6 @@ Note:     You will be prompted to set a new password on first sign-in.`;
       }
     }
 
-    function renderLicenseSummary(license, activeUsers) {
-      const box = document.getElementById("license-status-summary");
-      if (!box) return;
-      const titleEl = document.getElementById("license-card-title");
-      const clearBtn = document.getElementById("btn-clear-license");
-      const saveBtn = document.getElementById("btn-save-license");
-      const keyLabel = document.getElementById("license-key-label");
-      const helpEl = document.getElementById("license-help-text");
-      if (titleEl) titleEl.textContent = lang === "zh" ? "商业支持 / 企业授权（可选）" : "Commercial / Enterprise License (Optional)";
-      if (clearBtn) clearBtn.textContent = lang === "zh" ? "清除证书" : "Clear Key";
-      if (saveBtn) saveBtn.textContent = lang === "zh" ? "保存证书" : "Apply License";
-      if (keyLabel) keyLabel.textContent = lang === "zh" ? "离线授权证书（完全可选 · ENVRA1.<payload>.<signature>）" : "Offline License Certificate (Optional · ENVRA1.<payload>.<signature>)";
-      if (helpEl) helpEl.textContent = lang === "zh"
-        ? "Envra 核心功能永久免费且不设上限（不限成员人数、不限 AI Bot、完整 Task Threads）。Commercial 授权为自愿商业支持证书（含正规发票与优先支持），Enterprise 授权用于企业定制合规模块；客户端本地离线验证 Ed25519 签名，零外部上报。"
-        : "Core Envra is 100% free and unlimited (unlimited members, unlimited AI Bots, full Task Threads). Commercial licenses are voluntary support certificates for organizations, and Enterprise keys cover custom compliance add-ons. Verified strictly offline via Ed25519 with zero telemetry.";
-
-      if (!license) {
-        box.innerHTML = [
-          [lang === "zh" ? "当前版本" : "Edition", `<span class="badge ok"><span class="badge-dot"></span>${lang === "zh" ? "Free · 全功能无限制" : "Free · All Features Unlimited"}</span>`],
-          [lang === "zh" ? "人类成员" : "Human Members", `${activeUsers ?? 0} · ${lang === "zh" ? "不限人数" : "Unlimited"}`],
-          [lang === "zh" ? "AI Bot 配额" : "AI Bot Quota", lang === "zh" ? "不限数量 (Unlimited)" : "Unlimited"],
-        ].map(([k, v]) => `<div class="policy-row"><span class="policy-key">${k}</span><span class="policy-val">${v}</span></div>`).join("");
-        return;
-      }
-
-      const tierName = license.tier === "enterprise"
-        ? "Enterprise"
-        : (lang === "zh" ? "Commercial 支持者" : "Commercial Supporter");
-      box.innerHTML = [
-        [lang === "zh" ? "当前版本" : "Edition", `<span class="badge ok"><span class="badge-dot"></span>${esc(tierName)}</span>`],
-        [lang === "zh" ? "支持组织" : "Organization", esc(license.org || "—")],
-        [lang === "zh" ? "活跃成员" : "Active Members", `${activeUsers ?? 0} · ${lang === "zh" ? "不限人数" : "Unlimited"}`],
-        [lang === "zh" ? "绑定域名" : "Bound Host", `<span class="mono">${esc(license.bound_server_host || "*")}</span>`],
-        [lang === "zh" ? "有效期至" : "Valid Until", `<span class="mono">${esc(license.expires_at ? license.expires_at.slice(0, 10) : (lang === "zh" ? "永久" : "Never"))}</span>`],
-        [lang === "zh" ? "AI Bot 配额" : "AI Bot Quota", lang === "zh" ? "不限数量 (Unlimited)" : "Unlimited"],
-      ].map(([k, v]) => `<div class="policy-row"><span class="policy-key">${k}</span><span class="policy-val">${v}</span></div>`).join("");
-    }
-
     async function loadSettings() {
       try {
         const [s, ov] = await Promise.all([
@@ -2674,11 +2620,6 @@ Note:     You will be prompted to set a new password on first sign-in.`;
         document.getElementById("set-user-quota").value = s.user_storage_quota_mb;
         document.getElementById("set-retention-days").value = s.blob_retention_days;
         document.getElementById("set-announcement").value = s.announcement || "";
-        const licInput = document.getElementById("set-license-key");
-        if (licInput) licInput.value = s.team_license_key || "";
-        const licErr = document.getElementById("license-err");
-        if (licErr) licErr.classList.add("hidden");
-        renderLicenseSummary(ov ? ov.license : null, ov ? ov.active_users : 0);
         initUpdateCard(ov ? ov.server_version : null);
       } catch (err) {
         showToast(err.message);
@@ -2701,17 +2642,17 @@ Note:     You will be prompted to set a new password on first sign-in.`;
       const actionEl = document.getElementById("update-action-area");
       const badge = document.getElementById("update-version-badge");
       if (btn) btn.disabled = true;
-      statusEl.textContent = lang === "zh" ? "正在检查官方最新 Relay 与 Admin 版本..." : "Checking for latest Relay & Admin release...";
+      statusEl.textContent = lang === "zh" ? "正在检查 Relay 更新…" : "Checking for Relay updates…";
       actionEl.classList.add("hidden");
       try {
         const u = await api("/v1/admin/updates/check");
         if (badge) badge.innerHTML = `<span class="badge-dot"></span>v${esc(u.current_version)} · ${esc(u.runtime)}`;
         if (u.check_error) {
-          statusEl.innerHTML = `<div style="color:var(--ink-secondary)">${lang === "zh" ? "暂时无法连接到更新服务器：" : "Could not reach update server: "} <span class="mono">${esc(u.check_error)}</span></div>`;
+          statusEl.textContent = t("updateCheckFailed") + " " + u.check_error;
           return;
         }
         if (!u.update_available) {
-          statusEl.innerHTML = `<span class="badge ok"><span class="badge-dot"></span>${lang === "zh" ? `当前已是最新版本 (v${esc(u.current_version)})` : `Up to date (v${esc(u.current_version)})`}</span>`;
+          statusEl.innerHTML = `<span class="badge ok"><span class="badge-dot"></span>${lang === "zh" ? `更新源中暂无新版本。当前版本为 v${esc(u.current_version)}。` : `This feed lists no newer version than v${esc(u.current_version)}.`}</span>`;
           return;
         }
         statusEl.innerHTML = `
@@ -2725,7 +2666,7 @@ Note:     You will be prompted to set a new password on first sign-in.`;
         if (u.can_self_update) {
           actionEl.innerHTML = `
             <button type="button" class="btn btn-primary" id="btn-apply-update">
-              ${lang === "zh" ? `一键更新并重启至 v${esc(u.latest_version)}` : `Update & Restart to v${esc(u.latest_version)}`}
+              ${lang === "zh" ? `请求更新至 v${esc(u.latest_version)}` : `Request update to v${esc(u.latest_version)}`}
             </button>
             <span style="margin-left:10px;font-size:12px;color:var(--ink-muted);">
               ${u.has_deploy_hook
@@ -2737,7 +2678,7 @@ Note:     You will be prompted to set a new password on first sign-in.`;
         } else {
           actionEl.innerHTML = `
             <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:6px;">
-              ${lang === "zh" ? `当前运行环境 (${esc(u.runtime)}) 需通过部署命令更新（或配置 ENVRA_DEPLOY_HOOK_URL 启用一键触发）：` : `Run this command on your host (${esc(u.runtime)}), or set ENVRA_DEPLOY_HOOK_URL for 1-click updates:`}
+              ${lang === "zh" ? `请根据当前部署环境（${esc(u.runtime)}）核对以下命令及原有配置后手动更新。` : `For ${esc(u.runtime)}, review this command and your existing settings before updating manually.`}
             </div>
             <div style="display:flex;gap:8px;align-items:center;">
               <code class="mono" style="flex:1;padding:8px 10px;background:var(--recessed);border:1px solid var(--border);border-radius:8px;">${esc(u.update_command || "")}</code>
@@ -2754,7 +2695,7 @@ Note:     You will be prompted to set a new password on first sign-in.`;
           });
         }
       } catch (err) {
-        statusEl.textContent = err.message;
+        statusEl.textContent = t("updateCheckFailed") + " " + err.message;
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -2791,38 +2732,15 @@ Note:     You will be prompted to set a new password on first sign-in.`;
           }
         }
         statusEl.textContent = lang === "zh"
-          ? `尚未确认版本 v${target}。请检查部署日志，稍后刷新。`
-          : `Version v${target} has not been confirmed. Check deployment logs and refresh later.`;
+          ? `尚未确认版本 v${target}。请检查部署日志，并在 GitHub Releases 核对版本。`
+          : `Version v${target} has not been confirmed. Check deployment logs and compare versions on GitHub Releases.`;
       } catch (err) {
         if (btn) btn.disabled = false;
-        statusEl.innerHTML = `<div class="alert alert-danger">${esc(err.message)}</div>`;
+        const message = lang === "zh"
+          ? "更新请求失败，请在 GitHub Releases 手动核对版本。"
+          : "Update request failed. Compare versions on GitHub Releases.";
+        statusEl.innerHTML = `<div class="alert alert-danger">${message} ${esc(err.message)}</div>`;
       }
-    }
-
-    async function handleSaveLicense(e) {
-      e.preventDefault();
-      const errEl = document.getElementById("license-err");
-      errEl.classList.add("hidden");
-      const key = (document.getElementById("set-license-key").value || "").trim();
-      try {
-        const res = await api("/v1/admin/license", {
-          method: "PUT",
-          body: JSON.stringify({ license_key: key }),
-        });
-        renderLicenseSummary(res.license, res.active_users);
-        showToast(res.license
-          ? (lang === "zh" ? "Team License 已更新" : "Team License updated")
-          : (lang === "zh" ? "已切换回免费版" : "Reverted to Free plan"));
-      } catch (err) {
-        errEl.textContent = err.message;
-        errEl.classList.remove("hidden");
-      }
-    }
-
-    async function handleClearLicense() {
-      if (!confirm(lang === "zh" ? "确定清除 Team License 并恢复为免费版吗？" : "Clear the Team License and revert to Free plan?")) return;
-      document.getElementById("set-license-key").value = "";
-      await handleSaveLicense({ preventDefault() {} });
     }
 
     async function handleSaveSettings(e) {

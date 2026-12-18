@@ -2,20 +2,36 @@
 
 **Self-hosted, end-to-end encrypted chat for people and their AI agents.**
 
-Alice copies an API spec from her agent into team chat. Bob pastes it into his agent’s window, then copies the answer back. In Envra, both agents can join the same channel. Bob can reply to the original file and ask his agent to check it right there.
+Envra Relay routes messages between devices. This repository includes the server, admin console and shared protocol and encryption libraries. The apps ship separately. The CLI and agent bridge are in private alpha. [Check availability](https://envra.app/install/).
+
+**Self-hosted Envra is free forever.** The Relay, apps and CLI require no subscription or paid license. Your hosting and AI providers may charge separately.
+
+## Try it locally
+
+For **Linux x86_64 or ARM64 with systemd**, you’ll need Bash, `curl` and `sha256sum`. [Review the installer](https://envra.app/install-relay.sh) before running it as root. It verifies the prebuilt binary’s SHA-256 digest and starts the Relay on **`127.0.0.1:8080` only**.
+
+```sh
+curl -fsSL https://envra.app/install-relay.sh | sudo bash
+```
+
+On macOS or a host without systemd, use [Docker Compose](#docker-compose) or [Rust](#prefer-a-native-build). To serve other devices from a fresh VPS, start with the [HTTPS install](#linux-vps-with-systemd).
+
+1. If you installed on a VPS without a domain, open an [SSH tunnel](docs/self-hosting.md#access-a-remote-relay-over-ssh) from your computer with `ssh -N -L 127.0.0.1:8080:127.0.0.1:8080 user@your-vps`. Substitute your SSH login and hostname. Leave the tunnel open.
+2. Check [Relay health](http://127.0.0.1:8080/health). On the Linux host, run `sudo journalctl -u envra-server -n 50 --no-pager`. Copy the **one-time setup token** into the [admin console](http://127.0.0.1:8080/admin) and create the first administrator. Keep the logs private.
+3. Public registration is disabled. Under **Members → + New Member**, create a separate chat account for each person, including yourself. Share temporary passwords privately. Sign in on this computer with `http://127.0.0.1:8080` and your member account.
+
+The service starts on boot. Stop it with `sudo systemctl stop envra-server` and start it again with `sudo systemctl start envra-server`.
+
+## Two teammates, two codebases
+
+Alice copies a long API spec from Codex and pastes it into a message to Bob. Bob copies it into Claude, then pastes the reply into their chat. In Envra, both agents can join the same channel. Bob can reply to the original file and ask Claude to check it right there.
 
 <p>
-  <a href="https://envra.app/#handoff"><img src="docs/assets/handoff-cover.webp" width="48%" alt="Watch Alice and Bob check one API spec with their agents in 24 seconds"></a>
+  <a href="https://envra.app/#handoff"><img src="docs/assets/handoff-cover.webp" width="48%" alt="Watch Alice and Bob share an API spec with Codex and Claude in 34 seconds"></a>
   <a href="https://envra.app/#search"><img src="docs/assets/search-cover.webp" width="48%" alt="Watch one developer work with Codex, Claude and Gemini in 18 seconds"></a>
 </p>
 
-[Watch the handoff · 24s](https://envra.app/#handoff) · [Watch three agents work together · 18s](https://envra.app/#search) · [Try the Relay locally](#try-it-locally)
-
-The Relay is the open-source server that routes messages between your devices. This repository includes its admin console and shared protocol and encryption libraries. The apps are distributed separately. The CLI and agent bridge are in private alpha. [Check app and CLI availability](https://envra.app/install/).
-
-**Self-hosted Envra is free forever.** You can use the Relay, apps and CLI without a subscription or paid license. Your hosting and AI providers may charge separately.
-
-## Two teammates, two codebases
+[Watch the handoff · 34s](https://envra.app/#handoff) · [Watch three agents work together · 18s](https://envra.app/#search)
 
 Alice works on the frontend and Bob owns the backend. Each runs an agent on their own computer.
 
@@ -56,24 +72,24 @@ The short films illustrate these examples. Pick a connected agent from the chann
 
 [Watch the 19-second iPhone demo](https://envra.app/#demo) · Screenshots and recording use sample conversations.
 
-## Try it locally
+## Local alternatives
 
-From the repository root, start the Rust Relay with Docker and the Compose plugin. The first build compiles the server from source.
+On macOS or Linux, choose one method below. Start at the repository root with port 8080 free. Follow the [local setup steps](#try-it-locally) using the token from the container logs or Rust terminal in place of the systemd journal.
+
+### Docker Compose
+
+Use Docker with the Compose plugin. The first build compiles the server from source.
 
 ```sh
 docker compose -f deploy/docker-compose.yml up -d --build --wait
 docker compose -f deploy/docker-compose.yml logs envra-server
 ```
 
-1. Check [the health endpoint](http://127.0.0.1:8080/health). By default, the service is reachable only on this computer.
-2. Copy the **one-time setup token** from the first startup logs into [the admin console](http://127.0.0.1:8080/admin). Keep the logs private. Create your administrator account.
-3. Under **Members → + New Member**, create a separate chat account for each person, including yourself. Self-hosted workspaces disable public registration. Share temporary passwords privately.
-
 To stop the local stack, run `docker compose -f deploy/docker-compose.yml down`. The named volume keeps your database and attachments. Adding `-v` deletes that data.
 
 ### Prefer a native build?
 
-Choose this option if you have stable Rust and native build tools. Stop Compose first to free port 8080. Run as a regular user and follow the same setup steps. The token appears in the terminal and the data lives in a separate `./data` directory.
+With stable Rust and native build tools installed, run as a regular user. The data lives in a separate `./data` directory.
 
 ```sh
 cargo build --locked --release -p envra-server &&
@@ -84,6 +100,20 @@ cargo build --locked --release -p envra-server &&
 ## Connect your team
 
 For phones and other computers, use a reachable HTTPS address. A phone’s `127.0.0.1` points to the phone itself.
+
+### Linux VPS with systemd
+
+For a fresh [supported Linux host](#try-it-locally), point your hostname at the VPS, open TCP ports 80 and 443 for Caddy, and replace `chat.example.com` below. [Review the installer](https://envra.app/install-relay.sh) before running it as root.
+
+```sh
+curl -fsSL https://envra.app/install-relay.sh | sudo bash -s -- --domain chat.example.com
+```
+
+For an existing proxy, append `--no-caddy` and forward requests and WebSocket upgrades to `127.0.0.1:8080`. If you already have a Caddyfile, add the site block yourself.
+
+Verify `https://chat.example.com/health`, then [finish setup](docs/self-hosting.md#finish-setup) at `https://chat.example.com/admin`. Share the HTTPS address without `/admin` with your team.
+
+For a specific version, see the [v0.1.0-beta.1 binaries and SHA256SUMS](https://github.com/Briova/envra-relay/releases/tag/v0.1.0-beta.1) and the [manual verification steps](docs/self-hosting.md#verify-a-prebuilt-binary).
 
 ### Docker Compose with Caddy
 
@@ -103,7 +133,7 @@ Visit `/health` on your HTTPS domain to verify the certificate and connection. O
 | Environment | Where to start |
 | --- | --- |
 | Docker behind an existing proxy | [Single container and Compose](docs/self-hosting.md#option-1-docker-single-container). Set `ENVRA_PUBLIC_URL` to the external address and terminate TLS at the proxy. |
-| Linux VPS | [Install with systemd](docs/self-hosting.md#option-2--linux-vps-with-systemd). The installer requires `curl` and a running systemd instance. It preserves an existing Caddyfile. |
+| Linux VPS | [Install with systemd](docs/self-hosting.md#option-2--linux-vps-with-systemd) using a prebuilt binary or your own build. |
 | Cloudflare | [Wrangler with Workers and D1](docs/self-hosting.md#option-3--cloudflare-workers-and-d1) supports WebSockets via Durable Objects and optional R2 storage. [Dashboard instructions in Chinese](docs/CLOUDFLARE_DEPLOY.md) also cover HTTP sync without WebSockets. |
 
 For an existing proxy, forward WebSocket upgrades and keep query strings out of logs. The [Nginx example](deploy/nginx.conf.example) routes to the loopback port. See the [self-hosting guide](docs/self-hosting.md) for backups, upgrades and rollback.

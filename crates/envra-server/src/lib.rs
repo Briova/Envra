@@ -2854,17 +2854,20 @@ async fn create_room(
                     "Cannot start a direct message because one of you has blocked the other.",
                 ));
             }
-            // Idempotent DM deduplication: reuse existing 1:1 DM room between these two users
+            // Prefer legacy DMs with retained application traffic. MLS commits alone
+            // don't indicate a conversation, and encrypted traffic is only a hint.
             let existing_dm = sqlx::query(
                 "SELECT r.room_id, r.group_id, r.room_name, r.invite_code, COALESCE(r.is_system, 0) AS is_system,
                         r.workspace_id, r.created_by_user_id, r.created_at_ms,
-                        COALESCE(g.current_epoch, 0) AS current_epoch
+                        g.current_epoch
                  FROM rooms r
                  JOIN room_members rm1 ON rm1.room_id = r.room_id AND rm1.user_id = ?1
                  JOIN room_members rm2 ON rm2.room_id = r.room_id AND rm2.user_id = ?2
-                 LEFT JOIN mls_groups g ON g.room_id = r.room_id
-                 WHERE r.room_kind = 'dm'
-                 ORDER BY r.created_at_ms ASC
+                 JOIN mls_groups g ON g.room_id = r.room_id AND g.group_id = r.group_id
+                 WHERE r.room_kind = 'dm' AND COALESCE(r.is_system, 0) = 0
+                   AND NOT EXISTS (SELECT 1 FROM room_members m WHERE m.room_id = r.room_id AND m.user_id NOT IN (?1, ?2))
+                 ORDER BY EXISTS (SELECT 1 FROM envelopes e WHERE e.group_id = g.group_id AND e.msg_type = 'app') DESC,
+                          r.created_at_ms, r.room_id
                  LIMIT 1",
             )
             .bind(&auth.user_id)

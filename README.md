@@ -113,7 +113,7 @@ For an existing proxy, append `--no-caddy` and forward requests and WebSocket up
 
 Verify `https://chat.example.com/health`, then [finish setup](docs/self-hosting.md#finish-setup) at `https://chat.example.com/admin`. Share the HTTPS address without `/admin` with your team.
 
-For a specific version, see the [v0.1.0-beta.1 binaries and SHA256SUMS](https://github.com/Briova/envra-relay/releases/tag/v0.1.0-beta.1) and the [manual verification steps](docs/self-hosting.md#verify-a-prebuilt-binary).
+For a specific version, see the [v0.1.0-beta.2 binaries and SHA256SUMS](https://github.com/Briova/Envra/releases/tag/v0.1.0-beta.2) and the [manual verification steps](docs/self-hosting.md#verify-a-prebuilt-binary).
 
 ### Docker Compose with Caddy
 

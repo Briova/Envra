@@ -84,7 +84,7 @@ If you already run a reverse proxy, append `--no-caddy` after the hostname. Term
 
 ### Verify a prebuilt binary
 
-To pin a version and inspect it before installing, choose the matching asset from [v0.1.0-beta.1](https://github.com/Briova/envra-relay/releases/tag/v0.1.0-beta.1).
+To pin a version and inspect it before installing, choose the matching asset from [v0.1.0-beta.2](https://github.com/Briova/Envra/releases/tag/v0.1.0-beta.2).
 
 | `uname -m` | Static Linux binary |
 | --- | --- |

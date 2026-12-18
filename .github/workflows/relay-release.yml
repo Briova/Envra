@@ -1,0 +1,46 @@
+name: Build and verify Linux Relay binaries
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  binaries:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build release envra-server binary
+        run: |
+          cargo build --locked --release -p envra-server
+          strip target/release/envra-server
+          cp target/release/envra-server "envra-server-linux-${{ matrix.arch }}"
+          chmod 755 "envra-server-linux-${{ matrix.arch }}"
+
+      - name: Smoke-test native Linux Relay binary (startup, setup, restart, restore)
+        run: python3 scripts/smoke-relay.py "./envra-server-linux-${{ matrix.arch }}"
+
+      - name: Upload Linux Relay binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: envra-server-linux-${{ matrix.arch }}
+          path: envra-server-linux-${{ matrix.arch }}
+          if-no-files-found: error

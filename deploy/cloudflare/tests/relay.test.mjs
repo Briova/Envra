@@ -183,6 +183,48 @@ test("reuse of an existing DM returns both canonical IDs and the current epoch",
   assert.equal((await call(commits, { ...commit, expected_epoch: 7 })).status, 400);
 });
 
+test("legacy DM reuse prefers app envelopes then creation time and ID", async t => {
+  const { sql, call } = await setup(t);
+  const now = Date.now();
+  sql.exec(`
+    INSERT INTO users(user_id,account,display_name,password_hash,account_identity_pk_b64,created_at_ms,last_active_at_ms)
+      VALUES ('alice','alice','Alice','test','pk',0,${now}), ('bob','bob','Bob','test','pk',0,${now});
+    INSERT INTO sessions VALUES ('tok_alice','alice','mac',${now}), ('tok_bob','bob','phone',${now});
+  `);
+  // Open the rooms endpoint once to initialize the legacy channel columns.
+  assert.equal((await call("/v1/rooms", null, "tok_alice")).status, 200);
+  sql.exec(`
+    INSERT INTO rooms(room_id,group_id,room_kind,created_by_user_id,created_at_ms,is_system)
+      VALUES ('system','s','dm','alice',1,1), ('extra','x','dm','alice',2,0),
+             ('z','old','dm','alice',3,0), ('a','new','dm','bob',4,0);
+    INSERT INTO mls_groups(group_id,room_id,current_epoch,next_seq_id)
+      VALUES ('s','system',1,2), ('x','extra',1,2), ('old','z',2,2), ('new','a',7,2);
+    INSERT INTO room_members SELECT room_id,'alice',0 FROM rooms;
+    INSERT INTO room_members SELECT room_id,'bob',0 FROM rooms;
+    INSERT INTO room_members VALUES ('extra','carol',0);
+    INSERT INTO envelopes(envelope_id,group_id,epoch,seq_id,sender_endpoint_id,msg_type,ciphertext_b64,created_at_ms)
+      SELECT group_id,group_id,current_epoch,1,'alice:mac',
+             CASE WHEN group_id='old' THEN 'commit' ELSE 'app' END,'dGVzdA==',5
+      FROM mls_groups;
+  `);
+  const reuse = async (user, peer) => {
+    const res = await call("/v1/rooms", {
+      room_kind: "dm", room_id: "unused", group_id: "unused", member_user_ids: [peer], initial_welcome_targets: [],
+    }, "tok_" + user);
+    assert.equal(res.status, 200);
+    return res.body;
+  };
+  for (const [user, peer] of [["alice", "bob"], ["bob", "alice"]]) {
+    const room = await reuse(user, peer);
+    assert.deepEqual([room.room_id, room.group_id, room.current_epoch], ["a", "new", 7]);
+  }
+  sql.exec("UPDATE envelopes SET msg_type = 'app' WHERE group_id = 'old'");
+  assert.equal((await reuse("alice", "bob")).room_id, "z");
+  sql.exec("UPDATE rooms SET created_at_ms = 3 WHERE room_id = 'a'");
+  assert.equal((await reuse("alice", "bob")).room_id, "a");
+  assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM rooms").get().n, 4);
+});
+
 test("concurrent opposite DM requests create only one group and one Welcome", async t => {
   const { call, sql } = await activeGroup(t);
   sql.exec(`INSERT INTO sessions VALUES ('tok_bob','bob','phone',${Date.now()})`);

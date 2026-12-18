@@ -45,6 +45,62 @@ fn blob_request(http: &Client, base: &str, token: &str, v: &Value) -> RequestBui
 }
 
 #[tokio::test]
+async fn legacy_dm_reuse_prefers_app_envelopes_then_creation_time_and_id() {
+    let db = init_sqlite_pool(":memory:").await.unwrap();
+    sqlx::raw_sql(
+        "INSERT INTO users(user_id,account,display_name,password_hash,account_identity_pk_b64,created_at_ms)
+            VALUES ('alice','alice','Alice','test','pk',0), ('bob','bob','Bob','test','pk',0);
+         INSERT INTO sessions VALUES ('tok_alice','alice','mac',0), ('tok_bob','bob','phone',0);
+         INSERT INTO rooms(room_id,group_id,room_kind,created_by_user_id,created_at_ms,is_system)
+            VALUES ('system','s','dm','alice',1,1), ('extra','x','dm','alice',2,0),
+                   ('z','old','dm','alice',3,0), ('a','new','dm','bob',4,0);
+         INSERT INTO mls_groups(group_id,room_id,current_epoch,next_seq_id)
+            VALUES ('s','system',1,2), ('x','extra',1,2), ('old','z',2,2), ('new','a',7,2);
+         INSERT INTO room_members SELECT room_id,'alice',0 FROM rooms;
+         INSERT INTO room_members SELECT room_id,'bob',0 FROM rooms;
+         INSERT INTO room_members VALUES ('extra','carol',0);
+         INSERT INTO envelopes(envelope_id,group_id,epoch,seq_id,sender_endpoint_id,msg_type,ciphertext_b64,created_at_ms)
+            SELECT group_id,group_id,current_epoch,1,'alice:mac',
+                   CASE WHEN group_id='old' THEN 'commit' ELSE 'app' END,'dGVzdA==',5
+            FROM mls_groups;",
+    )
+    .execute(&db)
+    .await
+    .unwrap();
+    let state = AppState {
+        db: db.clone(),
+        ws_hub: Arc::new(RwLock::new(Default::default())),
+    };
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}/v1/rooms", listener.local_addr().unwrap());
+    let server = tokio::spawn(async move {
+        axum::serve(listener, build_router(state)).await.unwrap();
+    });
+    let http = Client::builder().no_proxy().build().unwrap();
+    let reuse = |user: &str, peer: &str| {
+        success(http.post(&url).bearer_auth(format!("tok_{user}")).json(&json!({
+            "room_kind":"dm", "room_id":"unused", "group_id":"unused",
+            "member_user_ids":[peer], "initial_welcome_targets":[]
+        })))
+    };
+    for (user, peer) in [("alice", "bob"), ("bob", "alice")] {
+        let room = reuse(user, peer).await;
+        assert_eq!(room["room_id"], "a");
+        assert_eq!(room["group_id"], "new");
+        assert_eq!(room["current_epoch"], 7);
+    }
+    sqlx::query("UPDATE envelopes SET msg_type = 'app' WHERE group_id = 'old'")
+        .execute(&db).await.unwrap();
+    assert_eq!(reuse("alice", "bob").await["room_id"], "z");
+    sqlx::query("UPDATE rooms SET created_at_ms = 3 WHERE room_id = 'a'")
+        .execute(&db).await.unwrap();
+    assert_eq!(reuse("alice", "bob").await["room_id"], "a");
+    assert_eq!(sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM rooms")
+        .fetch_one(&db).await.unwrap(), 4);
+    server.abort();
+}
+
+#[tokio::test]
 async fn login_device_endorsement_and_binary_legacy_blobs() {
     let vectors: Value = serde_json::from_str(include_str!("relay_contract.json")).unwrap();
     let db = init_sqlite_pool(":memory:").await.unwrap();

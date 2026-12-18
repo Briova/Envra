@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "license": "Apache-2.0",
-  "homepage": "https://github.com/Briova/envra-relay",
-  "repository": "https://github.com/Briova/envra-relay",
+  "homepage": "https://github.com/Briova/Envra",
+  "repository": "https://github.com/Briova/Envra",
   "scripts": {
     "deploy": "wrangler deploy --config wrangler.selfhosted.toml",
     "dev": "wrangler dev --local --config wrangler.selfhosted.toml",

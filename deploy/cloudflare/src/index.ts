@@ -563,15 +563,20 @@ interface AuthSession {
 }
 
 async function findDirectRoom(db: D1Database, userId: string, peerId: string) {
+  // Prefer legacy DMs with retained application traffic. MLS commits alone
+  // don't indicate a conversation, and encrypted traffic is only a hint.
   const row = await db.prepare(
     `SELECT r.room_id, r.group_id, r.room_kind, r.room_name, r.invite_code, r.is_system,
             r.workspace_id, r.created_by_user_id, r.created_at_ms, g.current_epoch
      FROM rooms r
-     JOIN mls_groups g ON g.room_id = r.room_id
+     JOIN mls_groups g ON g.room_id = r.room_id AND g.group_id = r.group_id
      JOIN room_members rm1 ON rm1.room_id = r.room_id AND rm1.user_id = ?1
      JOIN room_members rm2 ON rm2.room_id = r.room_id AND rm2.user_id = ?2
-     WHERE r.room_kind = 'dm'
-     ORDER BY r.created_at_ms, r.room_id LIMIT 1`
+     WHERE r.room_kind = 'dm' AND COALESCE(r.is_system, 0) = 0
+       AND NOT EXISTS (SELECT 1 FROM room_members m WHERE m.room_id = r.room_id AND m.user_id NOT IN (?1, ?2))
+     ORDER BY EXISTS (SELECT 1 FROM envelopes e WHERE e.group_id = g.group_id AND e.msg_type = 'app') DESC,
+              r.created_at_ms, r.room_id
+     LIMIT 1`
   ).bind(userId, peerId).first();
   return row && { ...row, is_system: Boolean(row.is_system), member_user_ids: [userId, peerId] };
 }

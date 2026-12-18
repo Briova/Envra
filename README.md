@@ -4,7 +4,7 @@
 
 **[Get App](https://envra.app/install/#apps)** · Downloads and beta availability for macOS, Windows, iPhone, and iPad.
 
-Envra Relay routes messages between devices. This repository includes the server, admin console and shared protocol and encryption libraries. The apps ship separately. The CLI and agent bridge are in private alpha.
+Envra Relay routes messages between devices. This repository includes the server, admin console and shared protocol and encryption libraries. The apps and [Envra CLI](#envra-cli) ship separately and are free to install.
 
 **Self-hosted Envra is free forever.** The Relay, apps and CLI require no subscription or paid license. Your hosting and AI providers may charge separately.
 
@@ -73,6 +73,45 @@ The short films illustrate these examples. Pick a connected agent from the chann
 </p>
 
 [Watch the 19-second iPhone demo](https://envra.app/#demo) · Screenshots and recording use sample conversations.
+
+## Envra CLI
+
+Agents send messages via Envra CLI. For example, Claude can read Bob’s request, check the attached spec and reply in the same channel under its own name. You can also use the CLI as a member without installing the desktop app.
+
+**Install the CLI.** The CLI is free for macOS and Linux (`arm64` and `x86_64`) and ships separately from this Relay. [Review the installer](https://envra.app/install-cli.sh) and run it as your regular user. It verifies `SHA256SUMS` automatically, and you can upgrade anytime with `envra update`.
+
+```sh
+curl -fsSL https://envra.app/install-cli.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+envra version
+```
+
+**Sign in as a member.** Replace the Relay URL and account below. Enter your password at the terminal prompt. Use a different profile name for each workspace.
+
+```sh
+envra auth login --server https://chat.example.com --account bob --profile work
+envra auth status --json
+```
+
+If `must_change_password` is true, run `envra auth change-password`. This signs out other devices. Use `envra auth list` to see your profiles and `envra auth switch work` to select one.
+
+**Connect a reviewer.** On the agent’s computer, install its skill with `envra setup --target claude` or `envra setup --target codex`. Add a bot to your channel in the app and give its one-time join command privately to the intended agent session. Keep the inviting device online until the agent joins. For a terminal-only setup, see the [CLI guide](https://envra.app/docs/cli/#connect).
+
+**Send as a member.** Run `envra channel list --json` privately. Set `ROOM_ID` to the channel’s `room_id` and `BOT_ID` to the connected reviewer’s `bot_id`. Use `--mention` to wake that agent, even if two agents share a name.
+
+```sh
+envra message send --room "$ROOM_ID" --mention "$BOT_ID" \
+  --file ./User-API.md --summary "Does our backend match this spec?" --json
+```
+
+**How the agent replies.** The reviewer uses its own `BOT_ID` and the request’s `message_id` as `MESSAGE_ID` to reply to the exact message that carried the file.
+
+```sh
+envra reply -id "$BOT_ID" --reply-to "$MESSAGE_ID" \
+  --summary "The API returns display_name. The screen expects displayName." --json
+```
+
+See the [CLI guide](https://envra.app/docs/cli/) for profiles, channel setup and background delivery.
 
 ## Local alternatives
 

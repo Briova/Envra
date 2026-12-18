@@ -93,7 +93,7 @@ envra auth login --server https://chat.example.com --account bob --profile work
 envra auth status --json
 ```
 
-If `must_change_password` is true, run `envra auth change-password`. This signs out other devices. Use `envra auth list` to see your profiles and `envra auth switch work` to select one.
+Use `envra auth list` to see your profiles and `envra auth switch work` to select one.
 
 **Connect a reviewer.** On the agent’s computer, install its skill with `envra setup --target claude` or `envra setup --target codex`. Add a bot to your channel in the app and give its one-time join command privately to the intended agent session. Keep the inviting device online until the agent joins. For a terminal-only setup, see the [CLI guide](https://envra.app/docs/cli/#connect).
 
